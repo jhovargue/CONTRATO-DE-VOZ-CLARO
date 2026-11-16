@@ -103,8 +103,19 @@ if "form_data" not in st.session_state:
         "tec_elegida": "FTTH",
         "internet_val": "600",
         "variante_1500": "Estándar S/285",
-        "cant_mesh": 2,
-        "cant_decos": 0
+        "tipo_instalacion_pago": "Sin Pago Adelantado (S/0)",
+        "monto_inst_total": 0.0,
+        "monto_pago_adelantado": 0.0,
+        "monto_cuota_inst": 0.0,
+        "cant_mesh": 0,
+        "cant_decos": 0,
+        "costo_decos_adc": 0.0,
+        "tiene_soundbox": False,
+        "costo_soundbox": 0.0,
+        "tiene_grabacion": False,
+        "es_full_claro": False,
+        "full_claro_opcion": "Sí respondió SÍ y aceptó Full Claro en la venta",
+        "bono_full_claro": "100"
     }
 
 def normalizar_nombre_servicio(servicio):
@@ -168,30 +179,61 @@ CATALOGO_PRECIOS = {
     }
 }
 
-# ORDEN OFICIAL Y ASIGNACIÓN DINÁMICA DE LICENCIAS DE MICROSOFT 365
+# ORDEN CORREGIDO:
+# - 200 Mbps: Claro Drive + Seguridad Empresas (1 Antivirus)
+# - 600 Mbps (5 herramientas): sin Microsoft 365, termina en 5. Tienda Virtual
+# - Desde 850 Mbps (6 herramientas): 5. Microsoft 365 y 6. Tienda Virtual
 def obtener_servicios_cloud(cantidad, velocidad_mbps="200"):
-    if cantidad == 2:
-        return [
-            "1. Claro Drive Negocio: 100 GB",
-            "2. Seguridad Empresas: 1 Licencia Antivirus"
-        ]
-    
     try:
         vel_num = int(str(velocidad_mbps).strip())
     except ValueError:
         vel_num = 0
 
+    licencias_antivirus = "2 Licencias Antivirus" if vel_num >= 850 else "1 Licencia Antivirus"
     licencias_m365 = "2 Licencias Business Basic" if vel_num >= 1000 else "1 Licencia Business Basic"
+
+    if cantidad == 2:
+        return [
+            "1. Claro Drive Negocio: 100 GB",
+            f"2. Seguridad Empresas: {licencias_antivirus}"
+        ]
     
+    if cantidad == 5:
+        return [
+            "1. Claro Drive Negocio: 100 GB",
+            f"2. Seguridad Empresas: {licencias_antivirus}",
+            "3. Claro Back Up: 15 GB para un equipo",
+            "4. Email Empresas: 2 cuentas",
+            "5. Tienda Virtual: Plan Comienza"
+        ]
+
     lista = [
         "1. Claro Drive Negocio: 100 GB",
-        "2. Claro Back Up: 15 GB para un equipo",
-        "3. Seguridad Empresas: 1 Licencia Antivirus",
+        f"2. Seguridad Empresas: {licencias_antivirus}",
+        "3. Claro Back Up: 15 GB para un equipo",
         "4. Email Empresas: 2 cuentas",
-        f"5. Microsoft 365: {licencias_m365}",
+        f"5. Microsoft 365 (Business Basic): {licencias_m365}",
         "6. Tienda Virtual: Plan Comienza"
     ]
     return lista[:cantidad]
+
+def obtener_equipos_incluidos_plan(velocidad_mbps, tiene_tv, tecnologia):
+    try:
+        vel_num = int(str(velocidad_mbps).strip())
+    except ValueError:
+        vel_num = 0
+
+    decos_incluidos = 0
+    if tiene_tv:
+        decos_incluidos = 2 if vel_num >= 850 else 1
+
+    mesh_incluidos = 0
+    if vel_num >= 1000:
+        mesh_incluidos = 2
+    elif vel_num >= 850:
+        mesh_incluidos = 1
+
+    return decos_incluidos, mesh_incluidos
 
 def generar_pdf_contratos_completo(datos, plan_info):
     buffer = io.BytesIO()
@@ -204,7 +246,6 @@ def generar_pdf_contratos_completo(datos, plan_info):
         bottomMargin=1.2 * cm
     )
     story = []
-    styles = getSampleStyleSheet()
 
     t_centro1 = ParagraphStyle("TC1", fontName="Helvetica-Bold", fontSize=11, leading=14, alignment=1, textColor=colors.black)
     p_body = ParagraphStyle("PBody", fontName="Helvetica", fontSize=8.5, leading=12.5, textColor=colors.black)
@@ -212,7 +253,7 @@ def generar_pdf_contratos_completo(datos, plan_info):
     p_legal = ParagraphStyle("PLegal", fontName="Helvetica", fontSize=7.0, leading=9.5, textColor=colors.HexColor("#333333"), alignment=4)
 
     logo_izq = dibujar_logo_claro_empresas_pdf()
-    col_cen = Paragraph("CONTRATO DE VOZ<br/>PLANES FIJOS CLARO EMPRESAS", t_centro1)
+    col_cen = Paragraph("SPEECH LEGAL (CONTRATO DE VOZ)<br/>PLANES FIJOS CLARO EMPRESAS", t_centro1)
 
     t_header = Table([[logo_izq, col_cen]], colWidths=[6.0 * cm, 12.0 * cm])
     t_header.setStyle(TableStyle([
@@ -222,18 +263,18 @@ def generar_pdf_contratos_completo(datos, plan_info):
     story.append(t_header)
     story.append(Spacer(1, 0.3 * cm))
 
-    texto_intro = f"Yo <b>{datos['asesor'] or '________________'}</b> Asesor (a) de Claro, voy a grabar su solicitud, hoy {datos['fecha']} a las {datos['hora']}. Por favor indique lo siguiente."
+    texto_intro = f"Yo <b>{datos['asesor'] or '________________'}</b> Asesor (a) de Claro, voy a grabar su solicitud, hoy {datos['fecha']} a las {datos['hora']}. Por favor indique lo siguiente:"
     story.append(Paragraph(texto_intro, p_body))
     story.append(Spacer(1, 0.25 * cm))
 
     lineas = [
         f"<b>1) Numero de RUC:</b> {datos['ruc'] or ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>2) Razón Social:</b> {datos['razon_social'] or ''}",
-        f"<b>1) Su nombre y apellidos completos:</b> {datos['titular'] or ''}",
+        f"<b>1) Nombres y apellidos completos:</b> {datos['titular'] or ''}",
         f"<b>2) Tipo y número de documento de identidad:</b> {datos['doc_completo'] or ''}",
-        f"<b>3) Lugar de Nacimiento Y Fecha de Nacimiento:</b> {datos['lugar_fecha_nac'] or ''}",
-        f"<b>4) Nombres de sus padres:</b> {datos['padres'] or ''}",
-        f"<b>5) Número de contacto:</b> {datos['contacto'] or ''}",
-        f"<b>6) Dirección de instalacion y facturación:</b> {datos['direccion'] or ''}",
+        f"<b>3) Lugar y fecha de nacimiento:</b> {datos['lugar_fecha_nac'] or ''}",
+        f"<b>4) Nombre de sus padres:</b> {datos['padres'] or ''}",
+        f"<b>5) Numero de contacto:</b> {datos['contacto'] or ''}",
+        f"<b>6) Dirección de instalación y facturación:</b> {datos['direccion'] or ''}",
         f"<b>7) Correo electrónico, ya que por ese medio se enviarán las condiciones de su plan y recibo del servicio:</b><br/>{datos['correo'] or ''}"
     ]
 
@@ -246,7 +287,7 @@ def generar_pdf_contratos_completo(datos, plan_info):
         story.append(Paragraph("<b>Por favor indique lo siguiente:</b>", p_body))
         story.append(Paragraph(f"• Número que desea portar: <b>{plan_info['num_portar']}</b>", p_body))
         story.append(Paragraph(f"• Empresa operadora actual: <b>{plan_info['operador']}</b>", p_body))
-        story.append(Paragraph(f"Modalidad de servicio: <b>{plan_info['modalidad_porta']}</b>", p_body))
+        story.append(Paragraph(f"• Modalidad de servicio: <b>{plan_info['modalidad_porta']}</b>", p_body))
         story.append(Paragraph("La portabilidad es gratuita y demora 24 horas desde la solicitud.", p_body))
         story.append(Spacer(1, 0.2 * cm))
     else:
@@ -254,11 +295,25 @@ def generar_pdf_contratos_completo(datos, plan_info):
 
     nom_tec = "Fibra Óptica" if plan_info["tecnologia"] == "FTTH" else "Fibra Coaxial"
     nombre_plan_mostrar = normalizar_nombre_servicio(plan_info["servicio"])
-    p1 = f"Ud, solicitó el paquete <b>{nombre_plan_mostrar} {nom_tec}</b> con costo mensual de <b>S/{plan_info['tarifa_reg']:.2f}</b>. La contratación y activación del paquete está sujeta a la verificación de facilidades técnicas en el domicilio indicado. Para lo cual, CLARO se contactará con Ud. al número brindado para coordinar la fecha de la visita de instalación."
+    p1 = f"Ud, solicitó el paquete <b>{nombre_plan_mostrar} {nom_tec}</b> con costo mensual de <b>S/{plan_info['tarifa_reg']:.2f}</b> (incluido I.G.V). La contratación y activación del paquete está sujeta a la verificación de facilidades técnicas en el domicilio indicado. Para lo cual, CLARO se contactará con Ud. al número brindado para coordinar la fecha de la visita de instalación."
     story.append(Paragraph(p1, p_body))
     story.append(Spacer(1, 0.12 * cm))
 
-    p_inst = "La tarifa de instalación es de <b>S/0</b>. El cual se pagará en 6 cuotas mensuales de <b>S/0</b> durante 6 meses, a partir del primer recibo. Si cancela el servicio antes de los 6 meses, deberá pagar el monto restante."
+    if plan_info["tipo_instalacion_pago"] == "Con Pago Adelantado":
+        p_inst = (
+            f"La tarifa de instalación es de <b>S/{plan_info['monto_inst_total']:.2f}</b> (incluido I.G.V). "
+            f"Deberá realizar un pago adelantado de <b>S/{plan_info['monto_pago_adelantado']:.2f}</b> antes de la instalación, "
+            f"y la diferencia en 6 cuotas mensuales de <b>S/{plan_info['monto_cuota_inst']:.2f}</b> durante 6 meses, a partir del primer mes. "
+            "Si cancela el servicio antes de los 6 meses, deberá pagar el monto restante."
+        )
+    else:
+        t_inst = plan_info["monto_inst_total"]
+        c_inst = plan_info["monto_cuota_inst"]
+        p_inst = (
+            f"La tarifa de instalación es de <b>S/{t_inst:g}</b> (incluido I.G.V). "
+            f"El cual se pagará en cuotas mensuales de <b>S/{c_inst:g}</b> durante 6 meses, a partir del primer recibo. "
+            "Si cancela el servicio antes de los 6 meses, deberá pagar el monto restante."
+        )
     story.append(Paragraph(p_inst, p_body))
     story.append(Spacer(1, 0.18 * cm))
 
@@ -276,23 +331,27 @@ def generar_pdf_contratos_completo(datos, plan_info):
         story.append(Paragraph("Se comunicaran con usted para efectuar la activación del beneficio si lo requiere.", p_body))
 
     if plan_info["tiene_telf"]:
-        p_telf = "• Telefonía fija con 5000 minutos para llamar a destinos nacionales fijo y móvil; 100 minutos para fijos de: EE.UU. (incluido Alaska y Hawái), México, Puerto Rico y Canadá."
+        p_telf = "• Telefonía fija con 5000 minutos para llamar a destinos nacionales fijo y móvil; 100 minutos para fijos de: EE.UU.(incluido Alaska y Hawái), México, Puerto Rico y Canadá."
         story.append(Paragraph(p_telf, p_body))
+
+    decos_inc, mesh_inc = obtener_equipos_incluidos_plan(plan_info["internet"], plan_info["tiene_tv"], plan_info["tecnologia"])
 
     if plan_info["tiene_tv"]:
         if plan_info["tecnologia"] == "FTTH":
-            p_tv = "• <b>Claro TV+ Estándar Pro con 105 canales</b>"
+            p_tv = "• <b>Claro TV+ Estándar Pro con 105 canales</b>."
         else:
-            p_tv = "• <b>Claro TV Estándar Pro con 62 canales en HD y 102 canales en Standard</b>"
+            p_tv = "• <b>Claro TV Estándar Pro con 62 canales en HD y 102 canales en Standard</b>."
         story.append(Paragraph(p_tv, p_body))
 
-    cant_mesh = plan_info["cant_mesh"]
-    if cant_mesh > 0:
-        if cant_mesh == 1:
-            p_wifi = "• Recibirá un servicio WIFI 360 sin costo que incluye 1 equipo repetidor en préstamo."
+        if decos_inc == 2:
+            story.append(Paragraph("• Incluye 2 decodificadores de TV (1 decodificador incluido con el plan de TV y un adicional sin costo).", p_body))
         else:
-            p_wifi = f"• Recibirá {cant_mesh} servicios WIFI 360 sin costo que incluye {cant_mesh} equipos repetidores en préstamo."
-        story.append(Paragraph(p_wifi, p_body))
+            story.append(Paragraph("• Incluye 1 decodificador de TV (el que viene por defecto con el plan de TV).", p_body))
+
+    if mesh_inc == 1:
+        story.append(Paragraph("• Incluye, sin costo adicional, un (1) servicio WiFi 360 Mesh, con un (1) equipo repetidor entregado en calidad de préstamo.", p_body))
+    elif mesh_inc >= 2:
+        story.append(Paragraph(f"• Incluye, sin costo adicional, dos ({mesh_inc}) servicios WiFi 360 Mesh, con dos ({mesh_inc}) equipos repetidores entregados en calidad de préstamo.", p_body))
 
     if plan_info["bono"] != "-":
         m_bono = plan_info.get("meses_bono", 12)
@@ -300,46 +359,76 @@ def generar_pdf_contratos_completo(datos, plan_info):
         story.append(Paragraph(p_bono, p_body))
 
     if plan_info["meses_promo"] > 0 and plan_info["tarifa_promo"] < plan_info["tarifa_reg"]:
-        p_promo = f"• Además, por los {plan_info['meses_promo']} primeros meses <b>DEBERÁ PAGAR S/ {plan_info['tarifa_promo']:.2f} al mes</b>. Luego se le cobrará la tarifa regular. Los servicios adicionales no están incluidos en la promoción."
+        p_promo = f"• Además, por los {plan_info['meses_promo']} primeros meses <b>DEBERÁ PAGAR S/ {plan_info['tarifa_promo']:.2f} al mes</b> (incluido I.G.V). Luego se le cobrará la tarifa regular. Los servicios adicionales no están incluidos en la promoción."
         story.append(Paragraph(p_promo, p_body))
 
     story.append(Paragraph("Perderá la promoción si solicita la baja de uno o más de los servicios contratados, realice un cambio a un plan inferior, cambio de titularidad o cambio de número.", p_body))
-    story.append(Spacer(1, 0.18 * cm))
+    story.append(Spacer(1, 0.15 * cm))
 
-    cant_decos = plan_info["cant_decos"]
-    if plan_info["tiene_tv"]:
-        p_puntos_tv = f"Puntos adicionales de TV por un total de S/0 al mes, adicional a su paquete, compuesto por {cant_decos} de Claro TV HDTV"
-        story.append(Paragraph(p_puntos_tv, p_body))
-        story.append(Spacer(1, 0.18 * cm))
+    cant_mesh_adc = plan_info["cant_mesh"]
+    cant_decos_adc = plan_info["cant_decos"]
+    tiene_sb = plan_info["tiene_soundbox"]
+    tiene_grab = plan_info["tiene_grabacion"]
+
+    if cant_mesh_adc > 0 or cant_decos_adc > 0 or tiene_sb or tiene_grab:
+        story.append(Paragraph("<b>Además, Ud solicitó los siguientes servicios adicionales:</b>", p_bold))
+        if cant_mesh_adc > 0:
+            costo_m = cant_mesh_adc * 10.0
+            story.append(Paragraph(f"• Servicio Wifi 360 por S/ {costo_m:.2f} al mes (incluido I.G.V) adicional a su paquete, el cual permite extender la señal del internet, gestionar y monitorear su WIFI. Incluye {cant_mesh_adc} repetidor(es) entregado(s) en calidad de préstamo.", p_body))
+        if tiene_sb:
+            story.append(Paragraph(f"• Decodificador Soundbox por S/ {plan_info['costo_soundbox']:.2f} al mes adicional (incluido I.G.V) a su paquete: Este equipo le permite disfrutar de sonido envolvente en contenidos compatibles con Dolby, gestionar funciones mediante el Asistente de Google por voz y acceder a contenido en resolución 4K, siempre que el dispositivo y el contenido lo permitan.", p_body))
+        if plan_info["tiene_tv"] and cant_decos_adc > 0:
+            tipo_deco_txt = "Claro TV+" if plan_info["tecnologia"] == "FTTH" else "Claro TV HDTV"
+            story.append(Paragraph(f"• Puntos adicionales de TV por un total de S/ {plan_info['costo_decos_adc']:.2f} al mes (incluido I.G.V) adicional a su paquete, compuesto por {cant_decos_adc} de {tipo_deco_txt}.", p_body))
+        if tiene_grab:
+            if plan_info["tecnologia"] == "FTTH":
+                story.append(Paragraph("• Paquete Grabación 100 horas (FTTH): El decodificador CLARO TV IPTV le brinda Grabación 100 horas por un costo de S/ 20 soles mensuales (incluido I.G.V).", p_body))
+            else:
+                story.append(Paragraph("• Paquete con Deco IPTV - Grabación 100 horas (HFC): El servicio adicional de Grabación de 100 horas incluye un decodificador CLARO TV IPTV por un costo de S/ 20 soles mensuales (Incluido I.G.V).", p_body))
+        story.append(Spacer(1, 0.15 * cm))
 
     story.append(Paragraph("<b>Ud. obtendrá equipos que serán entregados en préstamo y que deberá devolver en su totalidad al término de su contrato:</b>", p_bold))
     if plan_info["tiene_telf"]:
         story.append(Paragraph("• 1 equipo telefónico con pantalla", p_body))
     if plan_info["tiene_net"]:
         tipo_router_pdf = "ONT" if plan_info["tecnologia"] == "FTTH" else "EMTA"
-        story.append(Paragraph(f"• 1 equipo router {tipo_router_pdf} Incluye 4 puertos Ethernet y conexión Wifi.", p_body))
-    if cant_mesh > 0:
-        palabra_rep = "equipo repetidor" if cant_mesh == 1 else "equipos repetidores"
-        story.append(Paragraph(f"• {cant_mesh} {palabra_rep} Wifi 360", p_body))
+        story.append(Paragraph(f"• 1 equipo router {tipo_router_pdf}. Incluye 4 puertos Ethernet y conexión Wifi.", p_body))
     if plan_info["tiene_tv"]:
-        story.append(Paragraph("• 1 Decodificadores que se incluyen en el plan", p_body))
-        if cant_decos > 0:
-            story.append(Paragraph(f"• {cant_decos} Decodificadores adicionales", p_body))
+        total_decos = decos_inc + cant_decos_adc + (1 if tiene_sb else 0)
+        story.append(Paragraph(f"• {total_decos} Decodificadores que se incluyen en el plan", p_body))
+    total_mesh = mesh_inc + cant_mesh_adc
+    if total_mesh > 0:
+        palabra_rep = "equipo repetidor" if total_mesh == 1 else "equipos repetidores"
+        story.append(Paragraph(f"• {total_mesh} {palabra_rep} Wifi 360", p_body))
     story.append(Paragraph("De no devolverlos, deberá pagar una penalidad.", p_body))
     story.append(Spacer(1, 0.18 * cm))
 
     if clouds:
         p_reglas_cloud = (
-            "Para activar el servicio Cloud es obligatorio brindar: Nombre, número, correo de la persona de contacto y correo empresarial.<br/>"
-            "• Para velocidades desde 400 Mbps, si el cliente tiene Email Empresas y Microsoft 365, debe contar con un dominio propio para cada servicio; de lo contrario, solo podrá elegir uno (son excluyentes).<br/>"
+            "Para activar el servicio Cloud es obligatorio brindar la siguiente información: Nombre, número, correo de la persona de contacto y correo empresarial.<br/>"
+            "• Para velocidades desde 600 Mbps, si el cliente tiene Email Empresas y Microsoft 365, debe contar con un dominio propio para cada servicio; de lo contrario, solo podrá elegir uno (son excluyentes).<br/>"
             "• Para Email Empresas, Microsoft 365 y Tienda Virtual, el cliente debe contar con dominio propio. Si no tiene uno, Claro entregará un dominio .com gratis por 12 meses.<br/>"
             "<b>Más información sobre Servicios Cloud: https://www.claro.com.pe/negocios/soluciones/cloud/</b>"
         )
         story.append(Paragraph(p_reglas_cloud, p_legal))
         story.append(Spacer(1, 0.2 * cm))
 
-    story.append(Paragraph(f'<b>"PARA COMPLETAR EL REGISTRO DE SU SOLICITUD, POR FAVOR, DIGA: \'{datos["indicar"]}\'".</b>', p_bold))
+    story.append(Paragraph(f'<b>"PARA COMPLETAR EL REGISTRO DE SU SOLICITUD, POR FAVOR, DIGA: "{datos["indicar"]}".</b>', p_bold))
     story.append(Spacer(1, 0.15 * cm))
+
+    # BLOQUE FULL CLARO CONDICIONAL (Solo si tiene internet fijo Y está marcado "Sí es Full Claro")
+    if plan_info["tiene_net"] and plan_info["es_full_claro"]:
+        story.append(Paragraph("<b>Full Claro:</b>", p_bold))
+        story.append(Paragraph("Una vez se active su servicio fijo y cuente con un plan móvil Postpago Max desde S/. 29.90 al mes, será Full Claro. Podrá acceder a más velocidad en su negocio y en su móvil postpago ¿Le gustaría saber más?", p_body))
+        story.append(Paragraph("<b>POR FAVOR RESPONDA: SI O NO</b>", p_bold))
+        fc_op = plan_info["full_claro_opcion"]
+        if fc_op == "Sí respondió SÍ y aceptó Full Claro en la venta":
+            story.append(Paragraph(f"Recibirá un bono de <b>{plan_info['bono_full_claro']} Megabits por segundo</b>, adicional a su plan internet Claro Empresas Digital y un bono de Gigas adicionales a su plan Max en alta velocidad hasta en 10 líneas móviles postpago, beneficios que disfrutará por todo el tiempo que se mantenga siendo Full Claro. Para más información visite nuestra página web: claro.com.pe", p_body))
+        elif fc_op == "Sí respondió SÍ, pero NO aceptó Full Claro en la venta":
+            story.append(Paragraph("Puede solicitar la activación de su beneficio vía WhatsApp al 915020030, llamando al 123 o acercándose a un Centro de Atención y Ventas de CLARO.", p_body))
+        else:
+            story.append(Paragraph("No hay problema, si desea saber más de Full Claro ingrese nuestra página web: claro.com.pe", p_body))
+        story.append(Spacer(1, 0.18 * cm))
 
     p_datos_personales = (
         "Le informo que CLARO, ubicado en Av. Nicolás Arriola N° 480, Santa Catalina, La Victoria, Lima, es el responsable del tratamiento "
@@ -361,8 +450,8 @@ def generar_pdf_contratos_completo(datos, plan_info):
 st.markdown(
     """
     <div style="background-color: #0d0d0e; padding: 12px 20px; border-radius: 8px; color: white; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-        <h3 style="margin: 0; color: #DA291C;">CLARO EMPRESAS <span style="color: white; font-size: 16px;">| Formato Completo de Contrato de Voz Oficial</span></h3>
-        <span style="font-size: 12px; color: #bbb;">Conforme a Plantilla Legal y Locución</span>
+        <h3 style="margin: 0; color: #DA291C;">CLARO EMPRESAS <span style="color: white; font-size: 16px;">| Speech Legal (Contrato de Voz) Oficial</span></h3>
+        <span style="font-size: 12px; color: #bbb;">Actualizado al formato vigente (11/11/26)</span>
     </div>
     """,
     unsafe_allow_html=True
@@ -412,7 +501,18 @@ with col_reg3:
             "campana_sel": "REGULAR",
             "servicio_sel": "1 PLAY", "tec_elegida": "FTTH", "internet_val": "200",
             "variante_1500": "Estándar S/285",
-            "cant_mesh": 2, "cant_decos": 0
+            "tipo_instalacion_pago": "Sin Pago Adelantado (S/0)",
+            "monto_inst_total": 0.0,
+            "monto_pago_adelantado": 0.0,
+            "monto_cuota_inst": 0.0,
+            "cant_mesh": 0, "cant_decos": 0,
+            "costo_decos_adc": 0.0,
+            "tiene_soundbox": False,
+            "costo_soundbox": 0.0,
+            "tiene_grabacion": False,
+            "es_full_claro": False,
+            "full_claro_opcion": "Sí respondió SÍ y aceptó Full Claro en la venta",
+            "bono_full_claro": "100"
         }
         st.session_state.last_loaded_ruc = None
         st.rerun()
@@ -504,7 +604,7 @@ with col_form:
         fd["razon_social"] = st.text_input("Razón Social:", value=fd["razon_social"], placeholder="Ej. RINCONCITO PUNTO Y SABOR S.A.C.")
 
     with st.expander("👤 3. Datos del Titular y Preguntas de Seguridad", expanded=True):
-        fd["titular"] = st.text_input("Su nombre y apellidos completos:", value=fd["titular"], placeholder="Ej. WADNER MATEO FLORES CANTARO")
+        fd["titular"] = st.text_input("Nombres y apellidos completos:", value=fd["titular"], placeholder="Ej. WADNER MATEO FLORES CANTARO")
         
         col_tdoc, col_ndoc = st.columns([1, 1.4])
         tipos_doc_lista = ["DNI", "Carnet de Extranjería (CE)", "Pasaporte", "RUC 10"]
@@ -516,9 +616,9 @@ with col_form:
             fd["num_doc"] = st.text_input("Número de documento:", value=fd.get("num_doc", ""), placeholder="Ej. 09353910")
 
         lfn_val = fd.get("lugar_fecha_nac", "").replace('"', '')
-        fd["lugar_fecha_nac"] = st.text_input("Lugar y Fecha de Nacimiento:", value=lfn_val, placeholder="Ej. JUNIN - HUANCAYO 18/05/1967")
-        fd["padres"] = st.text_input("Nombres de sus padres:", value=fd["padres"], placeholder="Ej. JUSTINA y BONIFACIO")
-        fd["contacto"] = st.text_input("Número de contacto:", value=fd["contacto"], placeholder="Ej. 993083718", max_chars=9)
+        fd["lugar_fecha_nac"] = st.text_input("Lugar y fecha de nacimiento:", value=lfn_val, placeholder="Ej. JUNIN - HUANCAYO 18/05/1967")
+        fd["padres"] = st.text_input("Nombre de sus padres:", value=fd["padres"], placeholder="Ej. JUSTINA y BONIFACIO")
+        fd["contacto"] = st.text_input("Numero de contacto:", value=fd["contacto"], placeholder="Ej. 993083718", max_chars=9)
 
     with st.expander("📍 4. Dirección, Facturación y Conformidad", expanded=True):
         fd["direccion"] = st.text_area("Dirección de instalación y facturación:", value=fd["direccion"], placeholder="Ej. CALLE FRANCISCO LAZO NRO. 2055 LINCE", height=60)
@@ -620,17 +720,83 @@ with col_form:
             bono_txt = f" | **Bono:** {tarifa_obj['bono']} Mbps ({tarifa_obj.get('meses_bono', 12)} meses)" if tarifa_obj['bono'] != "-" else ""
             st.info(f"💡 **Tarifa Mensual:** S/ {tarifa_obj['reg']:.2f}{bono_txt}")
 
-    with st.expander("📦 7. Repetidores Wi-Fi 360 (MESH) y Decos Adicionales", expanded=True):
+        lista_inst = ["Sin Pago Adelantado (S/0)", "Sin Pago Adelantado (Financiado)", "Con Pago Adelantado"]
+        inst_actual = fd.get("tipo_instalacion_pago", "Sin Pago Adelantado (S/0)")
+        idx_inst = lista_inst.index(inst_actual) if inst_actual in lista_inst else 0
+        fd["tipo_instalacion_pago"] = st.selectbox("Evaluación Crediticia SEC (Instalación):", lista_inst, index=idx_inst)
+
+        if fd["tipo_instalacion_pago"] == "Sin Pago Adelantado (S/0)":
+            fd["monto_inst_total"] = 0.0
+            fd["monto_pago_adelantado"] = 0.0
+            fd["monto_cuota_inst"] = 0.0
+        elif fd["tipo_instalacion_pago"] == "Sin Pago Adelantado (Financiado)":
+            c_i1, c_i2 = st.columns(2)
+            with c_i1:
+                fd["monto_inst_total"] = st.number_input("Tarifa instalación total (S/):", min_value=0.0, value=float(fd.get("monto_inst_total", 120.0)), step=10.0)
+            with c_i2:
+                fd["monto_cuota_inst"] = st.number_input("Cuota mensual x 6 meses (S/):", min_value=0.0, value=float(fd.get("monto_cuota_inst", 20.0)), step=5.0)
+            fd["monto_pago_adelantado"] = 0.0
+        else:
+            c_i1, c_i2, c_i3 = st.columns(3)
+            with c_i1:
+                fd["monto_inst_total"] = st.number_input("Tarifa total (S/):", min_value=0.0, value=float(fd.get("monto_inst_total", 120.0)), step=10.0)
+            with c_i2:
+                fd["monto_pago_adelantado"] = st.number_input("Adelanto (S/):", min_value=0.0, value=float(fd.get("monto_pago_adelantado", 60.0)), step=10.0)
+            with c_i3:
+                fd["monto_cuota_inst"] = st.number_input("Cuota x 6m (S/):", min_value=0.0, value=float(fd.get("monto_cuota_inst", 10.0)), step=5.0)
+
+    with st.expander("📦 7. Equipos Adicionales con Costo y Full Claro", expanded=True):
+        tiene_tv = fd["servicio_sel"] in ["2 PLAY I+C", "3 PLAY"]
+        decos_inc, mesh_inc = obtener_equipos_incluidos_plan(fd["internet_val"], tiene_tv, fd["tec_elegida"])
+        st.caption(f"ℹ️ Incluidos sin costo en este plan: **{mesh_inc} WiFi 360 Mesh** | **{decos_inc} Deco(s) TV**")
+
         col_eq1, col_eq2 = st.columns(2)
         with col_eq1:
-            fd["cant_mesh"] = st.number_input("Cantidad de Repetidores MESH:", min_value=0, max_value=5, value=fd["cant_mesh"], step=1)
+            fd["cant_mesh"] = st.number_input("Repetidores MESH Adicionales (S/10 c/u):", min_value=0, max_value=5, value=int(fd.get("cant_mesh", 0)), step=1)
         with col_eq2:
-            tiene_tv = fd["servicio_sel"] in ["2 PLAY I+C", "3 PLAY"]
             if tiene_tv:
-                fd["cant_decos"] = st.number_input("Decodificadores TV Adicionales:", min_value=0, max_value=4, value=fd["cant_decos"], step=1)
+                fd["cant_decos"] = st.number_input("Decos TV Adicionales:", min_value=0, max_value=4, value=int(fd.get("cant_decos", 0)), step=1)
+                if fd["cant_decos"] > 0:
+                    fd["costo_decos_adc"] = st.number_input("Costo total mensual decos adc (S/):", min_value=0.0, value=float(fd.get("costo_decos_adc", 0.0)), step=5.0)
+                else:
+                    fd["costo_decos_adc"] = 0.0
             else:
                 fd["cant_decos"] = 0
+                fd["costo_decos_adc"] = 0.0
                 st.selectbox("Decos TV Adicionales:", ["NO APLICA (Sin TV)"], disabled=True)
+
+        if tiene_tv:
+            c_tv_ex1, c_tv_ex2 = st.columns(2)
+            with c_tv_ex1:
+                fd["tiene_soundbox"] = st.checkbox("¿Deco Soundbox adicional?", value=bool(fd.get("tiene_soundbox", False)))
+                if fd["tiene_soundbox"]:
+                    fd["costo_soundbox"] = st.number_input("Costo Soundbox (S/):", min_value=0.0, value=float(fd.get("costo_soundbox", 15.0)), step=5.0)
+                else:
+                    fd["costo_soundbox"] = 0.0
+            with c_tv_ex2:
+                fd["tiene_grabacion"] = st.checkbox("¿Grabación 100h (S/20)?", value=bool(fd.get("tiene_grabacion", False)))
+        else:
+            fd["tiene_soundbox"] = False
+            fd["costo_soundbox"] = 0.0
+            fd["tiene_grabacion"] = False
+
+        # SELECTOR CONDICIONAL DE FULL CLARO (SÍ / NO)
+        if tiene_net:
+            st.markdown("---")
+            fd["es_full_claro"] = st.checkbox("¿Aplica Full Claro / Mi Claro? (Mostrar en contrato)", value=bool(fd.get("es_full_claro", False)))
+            if fd["es_full_claro"]:
+                lista_fc = [
+                    "Sí respondió SÍ y aceptó Full Claro en la venta",
+                    "Sí respondió SÍ, pero NO aceptó Full Claro en la venta",
+                    "Respondió NO (No desea información)"
+                ]
+                fc_actual = fd.get("full_claro_opcion", lista_fc[0])
+                idx_fc = lista_fc.index(fc_actual) if fc_actual in lista_fc else 0
+                fd["full_claro_opcion"] = st.selectbox("Locución Full Claro (Respuesta del cliente):", lista_fc, index=idx_fc)
+                if fd["full_claro_opcion"] == lista_fc[0]:
+                    fd["bono_full_claro"] = st.text_input("Bono velocidad Full Claro (Mbps):", value=str(fd.get("bono_full_claro", "100")))
+        else:
+            fd["es_full_claro"] = False
 
     st.markdown("<br>", unsafe_allow_html=True)
     if st.button("💾 Guardar / Actualizar Datos del Cliente", type="primary", use_container_width=True):
@@ -647,7 +813,7 @@ tiene_tv = fd["servicio_sel"] in ["2 PLAY I+C", "3 PLAY"]
 
 doc_tipo_sel = fd.get("tipo_doc", "DNI")
 doc_num_ingresado = fd.get("num_doc", "").strip()
-doc_completo_texto = f"{doc_tipo_sel}: {doc_num_ingresado}" if doc_num_ingresado else ""
+doc_completo_texto = f"{doc_tipo_sel} N°: {doc_num_ingresado}" if doc_num_ingresado else ""
 
 datos_actuales = {
     "asesor": fd["asesor"],
@@ -681,8 +847,19 @@ plan_info_actual = {
     "tiene_telf": tiene_telf,
     "tiene_tv": tiene_tv,
     "tiene_net": tiene_net,
-    "cant_mesh": fd["cant_mesh"],
-    "cant_decos": fd["cant_decos"],
+    "tipo_instalacion_pago": fd.get("tipo_instalacion_pago", "Sin Pago Adelantado (S/0)"),
+    "monto_inst_total": float(fd.get("monto_inst_total", 0.0)),
+    "monto_pago_adelantado": float(fd.get("monto_pago_adelantado", 0.0)),
+    "monto_cuota_inst": float(fd.get("monto_cuota_inst", 0.0)),
+    "cant_mesh": int(fd.get("cant_mesh", 0)),
+    "cant_decos": int(fd.get("cant_decos", 0)),
+    "costo_decos_adc": float(fd.get("costo_decos_adc", 0.0)),
+    "tiene_soundbox": bool(fd.get("tiene_soundbox", False)),
+    "costo_soundbox": float(fd.get("costo_soundbox", 0.0)),
+    "tiene_grabacion": bool(fd.get("tiene_grabacion", False)),
+    "es_full_claro": bool(fd.get("es_full_claro", False)),
+    "full_claro_opcion": fd.get("full_claro_opcion", "Sí respondió SÍ y aceptó Full Claro en la venta"),
+    "bono_full_claro": str(fd.get("bono_full_claro", "100")),
     "es_portabilidad": (fd["tipo_solicitud"] == "Portabilidad"),
     "num_portar": fd["num_portar"],
     "operador": fd["operador"],
@@ -694,7 +871,7 @@ with col_preview:
     st.markdown("#### 👁️ Seleccionar Vista Previa")
     vista_seleccionada = st.radio(
         "Modo de vista:",
-        ["📋 Validación de Datos (Puntos 1 al 7)", "📑 Contrato de Voz Completo"],
+        ["📋 Validación de Datos (Puntos 1 al 7)", "📑 Speech Legal Completo"],
         horizontal=True,
         label_visibility="collapsed"
     )
@@ -753,22 +930,22 @@ with col_preview:
                     <b>1) Numero de RUC:</b> {fd['ruc'] or ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>2) Razón Social:</b> {fd['razon_social'] or ''}
                 </div>
                 <div class="linea-val">
-                    <b>1) Su nombre y apellidos completos:</b> {fd['titular'] or ''}
+                    <b>1) Nombres y apellidos completos:</b> {fd['titular'] or ''}
                 </div>
                 <div class="linea-val">
                     <b>2) Tipo y número de documento de identidad:</b> {doc_completo_texto}
                 </div>
                 <div class="linea-val">
-                    <b>3) Lugar de Nacimiento Y Fecha de Nacimiento:</b> {fd['lugar_fecha_nac'] or ''}
+                    <b>3) Lugar y fecha de nacimiento:</b> {fd['lugar_fecha_nac'] or ''}
                 </div>
                 <div class="linea-val">
-                    <b>4) Nombres de sus padres:</b> {fd['padres'] or ''}
+                    <b>4) Nombre de sus padres:</b> {fd['padres'] or ''}
                 </div>
                 <div class="linea-val">
-                    <b>5) Número de contacto:</b> {fd['contacto'] or ''}
+                    <b>5) Numero de contacto:</b> {fd['contacto'] or ''}
                 </div>
                 <div class="linea-val">
-                    <b>6) Dirección de instalacion y facturación:</b> {fd['direccion'] or ''}
+                    <b>6) Dirección de instalación y facturación:</b> {fd['direccion'] or ''}
                 </div>
                 <div class="linea-val">
                     <b>7) Correo electrónico, ya que por ese medio se enviarán las condiciones de su plan y recibo del servicio:</b><br>
@@ -788,6 +965,7 @@ with col_preview:
         nombre_plan_mostrar_html = normalizar_nombre_servicio(fd["servicio_sel"])
         lista_cloud = obtener_servicios_cloud(tarifa_obj["cloud_count"], fd["internet_val"])
         cloud_items_html = "".join([f"<div>&nbsp;&nbsp;&nbsp;&nbsp;{c}</div>" for c in lista_cloud])
+        decos_inc, mesh_inc = obtener_equipos_incluidos_plan(fd["internet_val"], tiene_tv, fd["tec_elegida"])
 
         portabilidad_html = ""
         if fd["tipo_solicitud"] == "Portabilidad":
@@ -796,9 +974,24 @@ with col_preview:
                 <div style="font-weight: bold; margin-bottom: 6px;">Por favor indique lo siguiente:</div>
                 <div>• Número que desea portar: <b>{fd['num_portar'] or '_________'}</b></div>
                 <div>• Empresa operadora actual: <b>{fd['operador'] or '_________'}</b></div>
-                <div>Modalidad de servicio: <b>{fd['modalidad_porta'] or '_________'}</b></div>
+                <div>• Modalidad de servicio: <b>{fd['modalidad_porta'] or '_________'}</b></div>
                 <div style="margin-top: 4px;">La portabilidad es gratuita y demora 24 horas desde la solicitud.</div>
             </div>
+            """
+
+        if plan_info_actual["tipo_instalacion_pago"] == "Con Pago Adelantado":
+            inst_html = f"""
+            <p style="margin: 0 0 10px 0; text-align: justify;">
+                La tarifa de instalación es de <b>S/{plan_info_actual['monto_inst_total']:.2f}</b> (incluido I.G.V). Deberá realizar un pago adelantado de <b>S/{plan_info_actual['monto_pago_adelantado']:.2f}</b> antes de la instalación, y la diferencia en 6 cuotas mensuales de <b>S/{plan_info_actual['monto_cuota_inst']:.2f}</b> durante 6 meses, a partir del primer mes. Si cancela el servicio antes de los 6 meses, deberá pagar el monto restante.
+            </p>
+            """
+        else:
+            t_inst = plan_info_actual["monto_inst_total"]
+            c_inst = plan_info_actual["monto_cuota_inst"]
+            inst_html = f"""
+            <p style="margin: 0 0 10px 0; text-align: justify;">
+                La tarifa de instalación es de <b>S/{t_inst:g}</b> (incluido I.G.V). El cual se pagará en cuotas mensuales de <b>S/{c_inst:g}</b> durante 6 meses, a partir del primer recibo. Si cancela el servicio antes de los 6 meses, deberá pagar el monto restante.
+            </p>
             """
 
         telf_html = ""
@@ -810,20 +1003,19 @@ with col_preview:
         tv_canales_html = ""
         if tiene_tv:
             if fd["tec_elegida"] == "FTTH":
-                tv_canales_html = "<div style='margin-top: 6px;'>• <b>Claro TV+ Estándar Pro con 105 canales</b></div>"
+                tv_canales_html = "<div style='margin-top: 6px;'>• <b>Claro TV+ Estándar Pro con 105 canales</b>.</div>"
             else:
-                tv_canales_html = "<div style='margin-top: 6px;'>• <b>Claro TV Estándar Pro con 62 canales en HD y 102 canales en Standard</b></div>"
+                tv_canales_html = "<div style='margin-top: 6px;'>• <b>Claro TV Estándar Pro con 62 canales en HD y 102 canales en Standard</b>.</div>"
+            if decos_inc == 2:
+                tv_canales_html += "<div style='margin-top: 4px;'>• Incluye 2 decodificadores de TV (1 decodificador incluido con el plan de TV y un adicional sin costo).</div>"
+            else:
+                tv_canales_html += "<div style='margin-top: 4px;'>• Incluye 1 decodificador de TV (el que viene por defecto con el plan de TV).</div>"
 
-        wifi_html = ""
-        if fd["cant_mesh"] > 0:
-            if fd["cant_mesh"] == 1:
-                wifi_html = """
-                <div style="margin-top: 6px;">• Recibirá un servicio WIFI 360 sin costo que incluye 1 equipo repetidor en préstamo.</div>
-                """
-            else:
-                wifi_html = f"""
-                <div style="margin-top: 6px;">• Recibirá {fd['cant_mesh']} servicios WIFI 360 sin costo que incluye {fd['cant_mesh']} equipos repetidores en préstamo.</div>
-                """
+        wifi_inc_html = ""
+        if mesh_inc == 1:
+            wifi_inc_html = "<div style='margin-top: 6px;'>• Incluye, sin costo adicional, un (1) servicio WiFi 360 Mesh, con un (1) equipo repetidor entregado en calidad de préstamo.</div>"
+        elif mesh_inc >= 2:
+            wifi_inc_html = f"<div style='margin-top: 6px;'>• Incluye, sin costo adicional, dos ({mesh_inc}) servicios WiFi 360 Mesh, con dos ({mesh_inc}) equipos repetidores entregados en calidad de préstamo.</div>"
 
         bono_meses_val = tarifa_obj.get("meses_bono", 12)
         bono_html = ""
@@ -833,39 +1025,73 @@ with col_preview:
         promo_html = ""
         if tarifa_obj["meses_promo"] > 0 and tarifa_obj["promo"] < tarifa_obj["reg"]:
             promo_html = f"""
-            <div style="margin-top: 6px;">• Además, por los {tarifa_obj['meses_promo']} primeros meses <b>DEBERÁ PAGAR S/ {tarifa_obj['promo']:.2f} al mes</b>. Luego se le cobrará la tarifa regular. Los servicios adicionales no están incluidos en la promoción.</div>
+            <div style="margin-top: 6px;">• Además, por los {tarifa_obj['meses_promo']} primeros meses <b>DEBERÁ PAGAR S/ {tarifa_obj['promo']:.2f} al mes</b> (incluido I.G.V). Luego se le cobrará la tarifa regular. Los servicios adicionales no están incluidos en la promoción.</div>
             """
 
-        puntos_tv_html = ""
-        if tiene_tv:
-            puntos_tv_html = f"""
-            <div style="margin-top: 10px; margin-bottom: 8px;">
-                Puntos adicionales de TV por un total de S/0 al mes, adicional a su paquete, compuesto por {fd['cant_decos']} de Claro TV HDTV
-            </div>
-            """
+        cant_mesh_adc = plan_info_actual["cant_mesh"]
+        cant_decos_adc = plan_info_actual["cant_decos"]
+        tiene_sb = plan_info_actual["tiene_soundbox"]
+        tiene_grab = plan_info_actual["tiene_grabacion"]
+
+        adicionales_html = ""
+        if cant_mesh_adc > 0 or cant_decos_adc > 0 or tiene_sb or tiene_grab:
+            adicionales_html += "<div style='font-weight: bold; margin-top: 10px; margin-bottom: 4px;'>Además, Ud solicitó los siguientes servicios adicionales:</div>"
+            if cant_mesh_adc > 0:
+                costo_m = cant_mesh_adc * 10.0
+                adicionales_html += f"<div>• Servicio Wifi 360 por S/ {costo_m:.2f} al mes (incluido I.G.V) adicional a su paquete, el cual permite extender la señal del internet, gestionar y monitorear su WIFI. Incluye {cant_mesh_adc} repetidor(es) entregado(s) en calidad de préstamo.</div>"
+            if tiene_sb:
+                adicionales_html += f"<div>• Decodificador Soundbox por S/ {plan_info_actual['costo_soundbox']:.2f} al mes adicional (incluido I.G.V) a su paquete: Este equipo le permite disfrutar de sonido envolvente en contenidos compatibles con Dolby, gestionar funciones mediante el Asistente de Google por voz y acceder a contenido en resolución 4K, siempre que el dispositivo y el contenido lo permitan.</div>"
+            if tiene_tv and cant_decos_adc > 0:
+                tipo_deco_txt = "Claro TV+" if fd["tec_elegida"] == "FTTH" else "Claro TV HDTV"
+                adicionales_html += f"<div>• Puntos adicionales de TV por un total de S/ {plan_info_actual['costo_decos_adc']:.2f} al mes (incluido I.G.V) adicional a su paquete, compuesto por {cant_decos_adc} de {tipo_deco_txt}.</div>"
+            if tiene_grab:
+                if fd["tec_elegida"] == "FTTH":
+                    adicionales_html += "<div>• Paquete Grabación 100 horas (FTTH): El decodificador CLARO TV IPTV le brinda Grabación 100 horas por un costo de S/ 20 soles mensuales (incluido I.G.V).</div>"
+                else:
+                    adicionales_html += "<div>• Paquete con Deco IPTV - Grabación 100 horas (HFC): El servicio adicional de Grabación de 100 horas incluye un decodificador CLARO TV IPTV por un costo de S/ 20 soles mensuales (Incluido I.G.V).</div>"
 
         tipo_router_html = "ONT" if fd["tec_elegida"] == "FTTH" else "EMTA"
         equipos_prestamo_html = ""
         if tiene_telf:
             equipos_prestamo_html += "<div>• 1 equipo telefónico con pantalla</div>"
         if tiene_net:
-            equipos_prestamo_html += f"<div>• 1 equipo router {tipo_router_html} Incluye 4 puertos Ethernet y conexión Wifi.</div>"
-        if fd["cant_mesh"] > 0:
-            palabra_rep_html = "equipo repetidor" if fd["cant_mesh"] == 1 else "equipos repetidores"
-            equipos_prestamo_html += f"<div>• {fd['cant_mesh']} {palabra_rep_html} Wifi 360</div>"
+            equipos_prestamo_html += f"<div>• 1 equipo router {tipo_router_html}. Incluye 4 puertos Ethernet y conexión Wifi.</div>"
         if tiene_tv:
-            equipos_prestamo_html += "<div>• 1 Decodificadores que se incluyen en el plan</div>"
-            if fd["cant_decos"] > 0:
-                equipos_prestamo_html += f"<div>• {fd['cant_decos']} Decodificadores adicionales</div>"
+            total_decos = decos_inc + cant_decos_adc + (1 if tiene_sb else 0)
+            equipos_prestamo_html += f"<div>• {total_decos} Decodificadores que se incluyen en el plan</div>"
+        total_mesh = mesh_inc + cant_mesh_adc
+        if total_mesh > 0:
+            palabra_rep_html = "equipo repetidor" if total_mesh == 1 else "equipos repetidores"
+            equipos_prestamo_html += f"<div>• {total_mesh} {palabra_rep_html} Wifi 360</div>"
 
         texto_legal_cloud_html = ""
         if lista_cloud:
             texto_legal_cloud_html = """
             <div class="legal">
                 Para activar el servicio Cloud es obligatorio brindar la siguiente información: Nombre, número, correo de la persona de contacto y correo empresarial.<br/>
-                • Para velocidades desde 400 Mbps, si el cliente tiene Email Empresas y Microsoft 365, debe contar con un dominio propio para cada servicio; de lo contrario, solo practicale elegir uno (son excluyentes).<br/>
+                • Para velocidades desde 600 Mbps, si el cliente tiene Email Empresas y Microsoft 365, debe contar con un dominio propio para cada servicio; de lo contrario, solo podrá elegir uno (son excluyentes).<br/>
                 • Para Email Empresas, Microsoft 365 y Tienda Virtual, el cliente debe contar con dominio propio. Si no tiene uno, Claro entregará un dominio .com gratis por 12 meses.<br/>
                 <b>Más información sobre Servicios Cloud: https://www.claro.com.pe/negocios/soluciones/cloud/</b>
+            </div>
+            """
+
+        # BLOQUE FULL CLARO CONDICIONAL EN HTML
+        full_claro_html = ""
+        if tiene_net and plan_info_actual["es_full_claro"]:
+            fc_op = plan_info_actual["full_claro_opcion"]
+            if fc_op == "Sí respondió SÍ y aceptó Full Claro en la venta":
+                fc_resp = f"Recibirá un bono de <b>{plan_info_actual['bono_full_claro']} Megabits por segundo</b>, adicional a su plan internet Claro Empresas Digital y un bono de Gigas adicionales a su plan Max en alta velocidad hasta en 10 líneas móviles postpago, beneficios que disfrutará por todo el tiempo que se mantenga siendo Full Claro. Para más información visite nuestra página web: claro.com.pe"
+            elif fc_op == "Sí respondió SÍ, pero NO aceptó Full Claro en la venta":
+                fc_resp = "Puede solicitar la activación de su beneficio vía WhatsApp al 915020030, llamando al 123 o acercándose a un Centro de Atención y Ventas de CLARO."
+            else:
+                fc_resp = "No hay problema, si desea saber más de Full Claro ingrese nuestra página web: claro.com.pe"
+
+            full_claro_html = f"""
+            <div style="margin-top: 12px; padding: 10px 12px; background-color: #f9f9f9; border-left: 3px solid #DA291C;">
+                <div style="font-weight: bold;">Full Claro:</div>
+                <div>Una vez se active su servicio fijo y cuente con un plan móvil Postpago Max desde S/. 29.90 al mes, será Full Claro. Podrá acceder a más velocidad en su negocio y en su móvil postpago ¿Le gustaría saber más?</div>
+                <div style="font-weight: bold; margin: 4px 0;">POR FAVOR RESPONDA: SI O NO</div>
+                <div>{fc_resp}</div>
             </div>
             """
 
@@ -931,22 +1157,22 @@ with col_preview:
                 <div class="header">
                     <div>{SVG_CLARO_EMPRESAS}</div>
                     <div class="titulo-centro">
-                        <div class="t1">CONTRATO DE VOZ</div>
+                        <div class="t1">SPEECH LEGAL (CONTRATO DE VOZ)</div>
                         <div class="t2">PLANES FIJOS CLARO EMPRESAS</div>
                     </div>
                 </div>
 
                 <p style="margin: 0 0 14px 0; text-align: justify;">
-                    Yo <b>{fd['asesor'] or '________________'}</b> Asesor (a) de Claro, voy a grabar su solicitud, hoy {fd['fecha']} a las {fd['hora']}. Por favor indique lo siguiente.
+                    Yo <b>{fd['asesor'] or '________________'}</b> Asesor (a) de Claro, voy a grabar su solicitud, hoy {fd['fecha']} a las {fd['hora']}. Por favor indique lo siguiente:
                 </p>
 
                 <div class="renglon"><b>1) Numero de RUC:</b> {fd['ruc']}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>2) Razón Social:</b> {fd['razon_social']}</div>
-                <div class="renglon"><b>1) Su nombre y apellidos completos:</b> {fd['titular']}</div>
+                <div class="renglon"><b>1) Nombres y apellidos completos:</b> {fd['titular']}</div>
                 <div class="renglon"><b>2) Tipo y número de documento de identidad:</b> {doc_completo_texto}</div>
-                <div class="renglon"><b>3) Lugar de Nacimiento Y Fecha de Nacimiento:</b> {fd['lugar_fecha_nac']}</div>
-                <div class="renglon"><b>4) Nombres de sus padres:</b> {fd['padres']}</div>
-                <div class="renglon"><b>5) Número de contacto:</b> {fd['contacto']}</div>
-                <div class="renglon"><b>6) Dirección de instalacion y facturación:</b> {fd['direccion']}</div>
+                <div class="renglon"><b>3) Lugar y fecha de nacimiento:</b> {fd['lugar_fecha_nac']}</div>
+                <div class="renglon"><b>4) Nombre de sus padres:</b> {fd['padres']}</div>
+                <div class="renglon"><b>5) Numero de contacto:</b> {fd['contacto']}</div>
+                <div class="renglon"><b>6) Dirección de instalación y facturación:</b> {fd['direccion']}</div>
                 <div class="renglon">
                     <b>7) Correo electrónico, ya que por ese medio se enviarán las condiciones de su plan y recibo del servicio:</b><br>
                     <span style="color: #0044cc; text-decoration: underline;">{fd['correo']}</span>
@@ -957,12 +1183,10 @@ with col_preview:
                 <hr style="border: 0; border-top: 1px solid #ddd; margin: 16px 0;">
 
                 <p style="margin: 0 0 10px 0; text-align: justify;">
-                    Ud, solicitó el paquete <b>{nombre_plan_mostrar_html} {nom_tec_html}</b> con costo mensual de <b>S/{tarifa_obj['reg']:.2f}</b>. La contratación y activación del paquete está sujeta a la verificación de facilidades técnicas en el domicilio indicado. Para lo cual, CLARO se contactará con Ud. al número brindado para coordinar la fecha de la visita de instalación.
+                    Ud, solicitó el paquete <b>{nombre_plan_mostrar_html} {nom_tec_html}</b> con costo mensual de <b>S/{tarifa_obj['reg']:.2f}</b> (incluido I.G.V). La contratación y activación del paquete está sujeta a la verificación de facilidades técnicas en el domicilio indicado. Para lo cual, CLARO se contactará con Ud. al número brindado para coordinar la fecha de la visita de instalación.
                 </p>
 
-                <p style="margin: 0 0 10px 0; text-align: justify;">
-                    La tarifa de instalación es de <b>S/0</b>. El cual se pagará en 6 cuotas mensuales de <b>S/0</b> durante 6 meses, a partir del primer recibo. Si cancela el servicio antes de los 6 meses, deberá pagar el monto restante.
-                </p>
+                {inst_html}
 
                 <div style="font-weight: bold; margin-bottom: 4px;">El paquete incluye:</div>
                 {'<div>• Internet fijo con velocidad de <b>' + str(fd['internet_val']) + ' Mbps</b>. CLARO garantiza el 70% de la velocidad contratada.</div>' if tiene_net else ''}
@@ -970,12 +1194,12 @@ with col_preview:
                 
                 {telf_html}
                 {tv_canales_html}
-                {wifi_html}
+                {wifi_inc_html}
                 {bono_html}
                 {promo_html}
                 <div style="margin-top: 6px; font-size: 12px; color: #555;">Perderá la promoción si solicita la baja de uno o más de los servicios contratados, realice un cambio a un plan inferior, cambio de titularidad o cambio de número.</div>
 
-                {puntos_tv_html}
+                {adicionales_html}
 
                 <div style="font-weight: bold; margin-top: 12px; margin-bottom: 4px;">Ud. obtendrá equipos que serán entregados en préstamo y que deberá devolver en su totalidad al término de su contrato:</div>
                 {equipos_prestamo_html}
@@ -984,8 +1208,10 @@ with col_preview:
                 {texto_legal_cloud_html}
 
                 <div style="margin-top: 14px; background-color: #ffff00; padding: 6px 10px; display: inline-block; font-weight: bold; color: red;">
-                    "PARA COMPLETAR EL REGISTRO DE SU SOLICITUD, POR FAVOR, DIGA: '{fd['indicar']}'".
+                    "PARA COMPLETAR EL REGISTRO DE SU SOLICITUD, POR FAVOR, DIGA: "{fd['indicar']}".
                 </div>
+
+                {full_claro_html}
 
                 <div class="legal" style="margin-top: 10px;">
                     Le informo que CLARO, ubicado en Av. Nicolás Arriola N° 480, Santa Catalina, La Victoria, Lima, es el responsable del tratamiento de sus datos, los cuales se registran en el banco de datos de "Clientes" para gestionar la contratación de los servicios solicitados. CLARO podrá compartirlos con proveedores que realizan servicios por encargo, los cuales podrá conocer en la Política de Privacidad publicada en Claro.pe. Los datos brindados son necesarios para atender su solicitud, de lo contrario no podría ser atendida. Podrá ejercer sus derechos de Acceso, Rectificación, Cancelación y Oposición al correo electrónico proteccióndedatos@claro.com.pe.
