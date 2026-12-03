@@ -101,13 +101,13 @@ if "form_data" not in st.session_state:
         "campana_sel": "REGULAR",
         "servicio_sel": "3 PLAY",
         "tec_elegida": "FTTH",
-        "internet_val": "600",
+        "internet_val": "850",
         "variante_1500": "Estándar S/285",
         "tipo_instalacion_pago": "Sin Pago Adelantado (S/0)",
         "monto_inst_total": 0.0,
         "monto_pago_adelantado": 0.0,
         "monto_cuota_inst": 0.0,
-        "cant_mesh": 0,
+        "total_mesh_solicitados": 1,
         "cant_decos": 0,
         "costo_decos_adc": 0.0,
         "tiene_soundbox": False,
@@ -143,47 +143,46 @@ def dibujar_logo_claro_empresas_pdf():
 
 CATALOGO_PRECIOS = {
     "1 PLAY": {
-        "200": {"reg": 69.0, "promo": 69.0, "bono": "400", "meses_bono": 6, "meses_promo": 0, "cloud_count": 2},
-        "300": {"reg": 79.0, "promo": 79.0, "bono": "600", "meses_bono": 6, "meses_promo": 0, "cloud_count": 4},
-        "600": {"reg": 89.0, "promo": 69.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 5},
-        "850": {"reg": 100.0, "promo": 89.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 6},
-        "1000": {"reg": 145.0, "promo": 119.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 6},
-        "1500": {"reg": 200.0, "promo": 200.0, "bono": "-", "meses_bono": 0, "meses_promo": 0, "cloud_count": 6}
+        "200": {"reg": 69.0, "promo": 69.0, "bono": "400", "meses_bono": 6, "meses_promo": 0, "cloud_count": 3},
+        "300": {"reg": 79.0, "promo": 79.0, "bono": "600", "meses_bono": 6, "meses_promo": 0, "cloud_count": 5},
+        "600": {"reg": 89.0, "promo": 69.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 6},
+        "850": {"reg": 100.0, "promo": 89.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 7},
+        "1000": {"reg": 145.0, "promo": 119.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 7},
+        "1500": {"reg": 200.0, "promo": 200.0, "bono": "-", "meses_bono": 0, "meses_promo": 0, "cloud_count": 7}
     },
     "1 PLAY TELF": {
         "NO APLICA": {"reg": 49.0, "promo": 49.0, "bono": "-", "meses_bono": 0, "meses_promo": 0, "cloud_count": 0}
     },
     "2 PLAY I+T": {
-        "200": {"reg": 74.0, "promo": 74.0, "bono": "400", "meses_bono": 6, "meses_promo": 0, "cloud_count": 2},
-        "300": {"reg": 84.0, "promo": 84.0, "bono": "600", "meses_bono": 6, "meses_promo": 0, "cloud_count": 4},
-        "600": {"reg": 94.0, "promo": 74.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 5},
-        "850": {"reg": 105.0, "promo": 105.0, "bono": "1000", "meses_bono": 12, "meses_promo": 0, "cloud_count": 6},
-        "1000": {"reg": 150.0, "promo": 150.0, "bono": "1000", "meses_bono": 12, "meses_promo": 0, "cloud_count": 6},
-        "1500": {"reg": 205.0, "promo": 205.0, "bono": "-", "meses_bono": 0, "meses_promo": 0, "cloud_count": 6}
+        "200": {"reg": 74.0, "promo": 64.0, "bono": "400", "meses_bono": 6, "meses_promo": 6, "cloud_count": 3},
+        "300": {"reg": 84.0, "promo": 84.0, "bono": "600", "meses_bono": 6, "meses_promo": 0, "cloud_count": 5},
+        "600": {"reg": 94.0, "promo": 74.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 6},
+        "850": {"reg": 105.0, "promo": 105.0, "bono": "1000", "meses_bono": 12, "meses_promo": 0, "cloud_count": 7},
+        "1000": {"reg": 150.0, "promo": 150.0, "bono": "1000", "meses_bono": 12, "meses_promo": 0, "cloud_count": 7},
+        "1500": {"reg": 205.0, "promo": 205.0, "bono": "-", "meses_bono": 0, "meses_promo": 0, "cloud_count": 7}
     },
     "2 PLAY I+C": {
-        "200": {"reg": 150.0, "promo": 89.0, "bono": "400", "meses_bono": 6, "meses_promo": 6, "cloud_count": 2},
-        "300": {"reg": 160.0, "promo": 99.0, "bono": "600", "meses_bono": 6, "meses_promo": 6, "cloud_count": 4},
-        "600": {"reg": 170.0, "promo": 109.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 5},
-        "850": {"reg": 185.0, "promo": 185.0, "bono": "1000", "meses_bono": 12, "meses_promo": 0, "cloud_count": 6},
-        "1000": {"reg": 230.0, "promo": 230.0, "bono": "1000", "meses_bono": 12, "meses_promo": 0, "cloud_count": 6},
-        "1500": {"reg": 285.0, "promo": 285.0, "bono": "-", "meses_bono": 0, "meses_promo": 0, "cloud_count": 6}
+        "200": {"reg": 150.0, "promo": 89.0, "bono": "400", "meses_bono": 6, "meses_promo": 6, "cloud_count": 3},
+        "300": {"reg": 160.0, "promo": 99.0, "bono": "600", "meses_bono": 6, "meses_promo": 6, "cloud_count": 5},
+        "600": {"reg": 170.0, "promo": 109.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 6},
+        "850": {"reg": 185.0, "promo": 125.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 7},
+        "1000": {"reg": 230.0, "promo": 159.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 7},
+        "1500": {"reg": 285.0, "promo": 285.0, "bono": "-", "meses_bono": 0, "meses_promo": 0, "cloud_count": 7}
     },
     "3 PLAY": {
-        "200": {"reg": 155.0, "promo": 94.0, "bono": "400", "meses_bono": 6, "meses_promo": 6, "cloud_count": 2},
-        "300": {"reg": 165.0, "promo": 104.0, "bono": "600", "meses_bono": 6, "meses_promo": 6, "cloud_count": 4},
-        "600": {"reg": 175.0, "promo": 114.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 5},
-        "850": {"reg": 190.0, "promo": 190.0, "bono": "1000", "meses_bono": 12, "meses_promo": 0, "cloud_count": 6},
-        "1000": {"reg": 235.0, "promo": 164.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 6},
-        "1500": {"reg": 290.0, "promo": 290.0, "bono": "-", "meses_bono": 0, "meses_promo": 0, "cloud_count": 6}
+        "200": {"reg": 155.0, "promo": 94.0, "bono": "400", "meses_bono": 6, "meses_promo": 6, "cloud_count": 3},
+        "300": {"reg": 165.0, "promo": 104.0, "bono": "600", "meses_bono": 6, "meses_promo": 6, "cloud_count": 5},
+        "600": {"reg": 175.0, "promo": 114.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 6},
+        "850": {"reg": 190.0, "promo": 130.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 7},
+        "1000": {"reg": 235.0, "promo": 164.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 7},
+        "1500": {"reg": 290.0, "promo": 290.0, "bono": "-", "meses_bono": 0, "meses_promo": 0, "cloud_count": 7}
     }
 }
 
-# ORDEN CORREGIDO:
-# - 200 Mbps: Claro Drive + Seguridad Empresas (1 Antivirus)
-# - 600 Mbps (5 herramientas): sin Microsoft 365, termina en 5. Tienda Virtual
-# - Desde 850 Mbps (6 herramientas): 5. Microsoft 365 y 6. Tienda Virtual
 def obtener_servicios_cloud(cantidad, velocidad_mbps="200"):
+    if cantidad == 0:
+        return []
+
     try:
         vel_num = int(str(velocidad_mbps).strip())
     except ValueError:
@@ -192,32 +191,44 @@ def obtener_servicios_cloud(cantidad, velocidad_mbps="200"):
     licencias_antivirus = "2 Licencias Antivirus" if vel_num >= 850 else "1 Licencia Antivirus"
     licencias_m365 = "2 Licencias Business Basic" if vel_num >= 1000 else "1 Licencia Business Basic"
 
-    if cantidad == 2:
+    if cantidad == 3:
         return [
             "1. Claro Drive Negocio: 100 GB",
-            f"2. Seguridad Empresas: {licencias_antivirus}"
+            f"2. Seguridad Empresas: {licencias_antivirus}",
+            "3. Facturación Electrónica POS: Facturador Claro"
         ]
     
     if cantidad == 5:
         return [
             "1. Claro Drive Negocio: 100 GB",
-            f"2. Seguridad Empresas: {licencias_antivirus}",
-            "3. Claro Back Up: 15 GB para un equipo",
+            "2. Claro Back Up: 100 GB para un equipo",
+            f"3. Seguridad Empresas: {licencias_antivirus}",
             "4. Email Empresas: 2 cuentas",
-            "5. Tienda Virtual: Plan Comienza"
+            "5. Facturación Electrónica POS: Facturador Claro"
+        ]
+
+    if cantidad == 6:
+        return [
+            "1. Claro Drive Negocio: 100 GB",
+            "2. Claro Back Up: 100 GB para un equipo",
+            f"3. Seguridad Empresas: {licencias_antivirus}",
+            "4. Email Empresas: 2 cuentas",
+            "5. Tienda Virtual: Plan Comienza",
+            "6. Facturación Electrónica POS: Facturador Claro"
         ]
 
     lista = [
         "1. Claro Drive Negocio: 100 GB",
-        f"2. Seguridad Empresas: {licencias_antivirus}",
-        "3. Claro Back Up: 15 GB para un equipo",
+        "2. Claro Back Up: 100 GB para un equipo",
+        f"3. Seguridad Empresas: {licencias_antivirus}",
         "4. Email Empresas: 2 cuentas",
         f"5. Microsoft 365 (Business Basic): {licencias_m365}",
-        "6. Tienda Virtual: Plan Comienza"
+        "6. Tienda Virtual: Plan Comienza",
+        "7. Facturación Electrónica POS: Facturador Claro"
     ]
     return lista[:cantidad]
 
-def obtener_equipos_incluidos_plan(velocidad_mbps, tiene_tv, tecnologia):
+def calcular_equipos_y_mesh(velocidad_mbps, tiene_tv, total_mesh_solicitados):
     try:
         vel_num = int(str(velocidad_mbps).strip())
     except ValueError:
@@ -227,13 +238,17 @@ def obtener_equipos_incluidos_plan(velocidad_mbps, tiene_tv, tecnologia):
     if tiene_tv:
         decos_incluidos = 2 if vel_num >= 850 else 1
 
-    mesh_incluidos = 0
+    max_gratis = 0
     if vel_num >= 1000:
-        mesh_incluidos = 2
+        max_gratis = 2
     elif vel_num >= 850:
-        mesh_incluidos = 1
+        max_gratis = 1
 
-    return decos_incluidos, mesh_incluidos
+    total_solicitados = max(0, int(total_mesh_solicitados))
+    mesh_gratis = min(total_solicitados, max_gratis)
+    mesh_pagados = max(0, total_solicitados - max_gratis)
+
+    return decos_incluidos, mesh_gratis, mesh_pagados
 
 def generar_pdf_contratos_completo(datos, plan_info):
     buffer = io.BytesIO()
@@ -334,7 +349,11 @@ def generar_pdf_contratos_completo(datos, plan_info):
         p_telf = "• Telefonía fija con 5000 minutos para llamar a destinos nacionales fijo y móvil; 100 minutos para fijos de: EE.UU.(incluido Alaska y Hawái), México, Puerto Rico y Canadá."
         story.append(Paragraph(p_telf, p_body))
 
-    decos_inc, mesh_inc = obtener_equipos_incluidos_plan(plan_info["internet"], plan_info["tiene_tv"], plan_info["tecnologia"])
+    decos_inc, mesh_gratis, mesh_pagados = calcular_equipos_y_mesh(
+        plan_info["internet"],
+        plan_info["tiene_tv"],
+        plan_info["total_mesh_solicitados"]
+    )
 
     if plan_info["tiene_tv"]:
         if plan_info["tecnologia"] == "FTTH":
@@ -348,10 +367,10 @@ def generar_pdf_contratos_completo(datos, plan_info):
         else:
             story.append(Paragraph("• Incluye 1 decodificador de TV (el que viene por defecto con el plan de TV).", p_body))
 
-    if mesh_inc == 1:
-        story.append(Paragraph("• Incluye, sin costo adicional, un (1) servicio WiFi 360 Mesh, con un (1) equipo repetidor entregado en calidad de préstamo.", p_body))
-    elif mesh_inc >= 2:
-        story.append(Paragraph(f"• Incluye, sin costo adicional, dos ({mesh_inc}) servicios WiFi 360 Mesh, con dos ({mesh_inc}) equipos repetidores entregados en calidad de préstamo.", p_body))
+    if mesh_gratis == 1:
+        story.append(Paragraph("• Recibirá Un servicio WIFI 360 sin costo que incluye el equipo repetidor en préstamo.", p_body))
+    elif mesh_gratis >= 2:
+        story.append(Paragraph("• Recibirá Dos servicios WIFI 360 sin costo que incluyen los equipos repetidores en préstamo.", p_body))
 
     if plan_info["bono"] != "-":
         m_bono = plan_info.get("meses_bono", 12)
@@ -365,16 +384,15 @@ def generar_pdf_contratos_completo(datos, plan_info):
     story.append(Paragraph("Perderá la promoción si solicita la baja de uno o más de los servicios contratados, realice un cambio a un plan inferior, cambio de titularidad o cambio de número.", p_body))
     story.append(Spacer(1, 0.15 * cm))
 
-    cant_mesh_adc = plan_info["cant_mesh"]
     cant_decos_adc = plan_info["cant_decos"]
     tiene_sb = plan_info["tiene_soundbox"]
     tiene_grab = plan_info["tiene_grabacion"]
 
-    if cant_mesh_adc > 0 or cant_decos_adc > 0 or tiene_sb or tiene_grab:
+    if mesh_pagados > 0 or cant_decos_adc > 0 or tiene_sb or tiene_grab:
         story.append(Paragraph("<b>Además, Ud solicitó los siguientes servicios adicionales:</b>", p_bold))
-        if cant_mesh_adc > 0:
-            costo_m = cant_mesh_adc * 10.0
-            story.append(Paragraph(f"• Servicio Wifi 360 por S/ {costo_m:.2f} al mes (incluido I.G.V) adicional a su paquete, el cual permite extender la señal del internet, gestionar y monitorear su WIFI. Incluye {cant_mesh_adc} repetidor(es) entregado(s) en calidad de préstamo.", p_body))
+        if mesh_pagados > 0:
+            costo_m = mesh_pagados * 10.0
+            story.append(Paragraph(f"• Servicio Wifi 360 por S/ {costo_m:.2f} al mes (incluido I.G.V) adicional a su paquete, el cual permite extender la señal del internet, gestionar y monitorear su WIFI. Incluye {mesh_pagados} repetidor(es) entregado(s) en calidad de préstamo.", p_body))
         if tiene_sb:
             story.append(Paragraph(f"• Decodificador Soundbox por S/ {plan_info['costo_soundbox']:.2f} al mes adicional (incluido I.G.V) a su paquete: Este equipo le permite disfrutar de sonido envolvente en contenidos compatibles con Dolby, gestionar funciones mediante el Asistente de Google por voz y acceder a contenido en resolución 4K, siempre que el dispositivo y el contenido lo permitan.", p_body))
         if plan_info["tiene_tv"] and cant_decos_adc > 0:
@@ -396,10 +414,10 @@ def generar_pdf_contratos_completo(datos, plan_info):
     if plan_info["tiene_tv"]:
         total_decos = decos_inc + cant_decos_adc + (1 if tiene_sb else 0)
         story.append(Paragraph(f"• {total_decos} Decodificadores que se incluyen en el plan", p_body))
-    total_mesh = mesh_inc + cant_mesh_adc
-    if total_mesh > 0:
-        palabra_rep = "equipo repetidor" if total_mesh == 1 else "equipos repetidores"
-        story.append(Paragraph(f"• {total_mesh} {palabra_rep} Wifi 360", p_body))
+    total_mesh_final = mesh_gratis + mesh_pagados
+    if total_mesh_final > 0:
+        palabra_rep = "equipo repetidor" if total_mesh_final == 1 else "equipos repetidores"
+        story.append(Paragraph(f"• {total_mesh_final} {palabra_rep} Wifi 360", p_body))
     story.append(Paragraph("De no devolverlos, deberá pagar una penalidad.", p_body))
     story.append(Spacer(1, 0.18 * cm))
 
@@ -416,7 +434,6 @@ def generar_pdf_contratos_completo(datos, plan_info):
     story.append(Paragraph(f'<b>"PARA COMPLETAR EL REGISTRO DE SU SOLICITUD, POR FAVOR, DIGA: "{datos["indicar"]}".</b>', p_bold))
     story.append(Spacer(1, 0.15 * cm))
 
-    # BLOQUE FULL CLARO CONDICIONAL (Solo si tiene internet fijo Y está marcado "Sí es Full Claro")
     if plan_info["tiene_net"] and plan_info["es_full_claro"]:
         story.append(Paragraph("<b>Full Claro:</b>", p_bold))
         story.append(Paragraph("Una vez se active su servicio fijo y cuente con un plan móvil Postpago Max desde S/. 29.90 al mes, será Full Claro. Podrá acceder a más velocidad en su negocio y en su móvil postpago ¿Le gustaría saber más?", p_body))
@@ -505,7 +522,8 @@ with col_reg3:
             "monto_inst_total": 0.0,
             "monto_pago_adelantado": 0.0,
             "monto_cuota_inst": 0.0,
-            "cant_mesh": 0, "cant_decos": 0,
+            "total_mesh_solicitados": 0,
+            "cant_decos": 0,
             "costo_decos_adc": 0.0,
             "tiene_soundbox": False,
             "costo_soundbox": 0.0,
@@ -665,10 +683,21 @@ with col_form:
             if fd["internet_val"] not in lista_spd:
                 fd["internet_val"] = "200"
             idx_spd = lista_spd.index(fd["internet_val"])
-            fd["internet_val"] = st.selectbox("internet (Velocidad Mbps):", lista_spd, index=idx_spd)
+            nueva_velocidad = st.selectbox("internet (Velocidad Mbps):", lista_spd, index=idx_spd)
+            if nueva_velocidad != fd["internet_val"]:
+                fd["internet_val"] = nueva_velocidad
+                vel_n = int(nueva_velocidad)
+                if vel_n >= 1000:
+                    fd["total_mesh_solicitados"] = 2
+                elif vel_n >= 850:
+                    fd["total_mesh_solicitados"] = 1
+                else:
+                    fd["total_mesh_solicitados"] = 0
+                st.rerun()
+
             tarifa_base = CATALOGO_PRECIOS.get(fd["servicio_sel"], CATALOGO_PRECIOS["1 PLAY"]).get(
                 fd["internet_val"],
-                {"reg": 69.0, "promo": 69.0, "bono": "400", "meses_bono": 6, "meses_promo": 0, "cloud_count": 2}
+                {"reg": 69.0, "promo": 69.0, "bono": "400", "meses_bono": 6, "meses_promo": 0, "cloud_count": 3}
             )
             tarifa_obj = dict(tarifa_base)
 
@@ -745,21 +774,33 @@ with col_form:
             with c_i3:
                 fd["monto_cuota_inst"] = st.number_input("Cuota x 6m (S/):", min_value=0.0, value=float(fd.get("monto_cuota_inst", 10.0)), step=5.0)
 
-    with st.expander("📦 7. Equipos Adicionales con Costo y Full Claro", expanded=True):
+    with st.expander("📦 7. Repetidores WiFi 360, Decos y Full Claro", expanded=True):
         tiene_tv = fd["servicio_sel"] in ["2 PLAY I+C", "3 PLAY"]
-        decos_inc, mesh_inc = obtener_equipos_incluidos_plan(fd["internet_val"], tiene_tv, fd["tec_elegida"])
-        st.caption(f"ℹ️ Incluidos sin costo en este plan: **{mesh_inc} WiFi 360 Mesh** | **{decos_inc} Deco(s) TV**")
-
+        
         col_eq1, col_eq2 = st.columns(2)
         with col_eq1:
-            fd["cant_mesh"] = st.number_input("Repetidores MESH Adicionales (S/10 c/u):", min_value=0, max_value=5, value=int(fd.get("cant_mesh", 0)), step=1)
+            fd["total_mesh_solicitados"] = st.number_input(
+                "Total Repetidores WiFi 360 solicitados:",
+                min_value=0,
+                max_value=6,
+                value=int(fd.get("total_mesh_solicitados", 0)),
+                step=1
+            )
+            decos_inc, mesh_gratis, mesh_pagados = calcular_equipos_y_mesh(
+                fd["internet_val"],
+                tiene_tv,
+                fd["total_mesh_solicitados"]
+            )
+            st.caption(f"🟢 Gratis: **{mesh_gratis}** | 💰 Con costo (S/10 c/u): **{mesh_pagados}**")
+
         with col_eq2:
             if tiene_tv:
-                fd["cant_decos"] = st.number_input("Decos TV Adicionales:", min_value=0, max_value=4, value=int(fd.get("cant_decos", 0)), step=1)
+                fd["cant_decos"] = st.number_input("Decos TV Adicionales (con costo):", min_value=0, max_value=4, value=int(fd.get("cant_decos", 0)), step=1)
                 if fd["cant_decos"] > 0:
                     fd["costo_decos_adc"] = st.number_input("Costo total mensual decos adc (S/):", min_value=0.0, value=float(fd.get("costo_decos_adc", 0.0)), step=5.0)
                 else:
                     fd["costo_decos_adc"] = 0.0
+                st.caption(f"🟢 Decos incluidos en plan: **{decos_inc}**")
             else:
                 fd["cant_decos"] = 0
                 fd["costo_decos_adc"] = 0.0
@@ -780,7 +821,6 @@ with col_form:
             fd["costo_soundbox"] = 0.0
             fd["tiene_grabacion"] = False
 
-        # SELECTOR CONDICIONAL DE FULL CLARO (SÍ / NO)
         if tiene_net:
             st.markdown("---")
             fd["es_full_claro"] = st.checkbox("¿Aplica Full Claro / Mi Claro? (Mostrar en contrato)", value=bool(fd.get("es_full_claro", False)))
@@ -851,8 +891,8 @@ plan_info_actual = {
     "monto_inst_total": float(fd.get("monto_inst_total", 0.0)),
     "monto_pago_adelantado": float(fd.get("monto_pago_adelantado", 0.0)),
     "monto_cuota_inst": float(fd.get("monto_cuota_inst", 0.0)),
-    "cant_mesh": int(fd.get("cant_mesh", 0)),
-    "cant_decos": int(fd.get("cant_decos", 0)),
+    "total_mesh_solicitados": int(fd["total_mesh_solicitados"]),
+    "cant_decos": int(fd["cant_decos"]),
     "costo_decos_adc": float(fd.get("costo_decos_adc", 0.0)),
     "tiene_soundbox": bool(fd.get("tiene_soundbox", False)),
     "costo_soundbox": float(fd.get("costo_soundbox", 0.0)),
@@ -965,7 +1005,11 @@ with col_preview:
         nombre_plan_mostrar_html = normalizar_nombre_servicio(fd["servicio_sel"])
         lista_cloud = obtener_servicios_cloud(tarifa_obj["cloud_count"], fd["internet_val"])
         cloud_items_html = "".join([f"<div>&nbsp;&nbsp;&nbsp;&nbsp;{c}</div>" for c in lista_cloud])
-        decos_inc, mesh_inc = obtener_equipos_incluidos_plan(fd["internet_val"], tiene_tv, fd["tec_elegida"])
+        decos_inc, mesh_gratis, mesh_pagados = calcular_equipos_y_mesh(
+            fd["internet_val"],
+            tiene_tv,
+            fd["total_mesh_solicitados"]
+        )
 
         portabilidad_html = ""
         if fd["tipo_solicitud"] == "Portabilidad":
@@ -1012,10 +1056,10 @@ with col_preview:
                 tv_canales_html += "<div style='margin-top: 4px;'>• Incluye 1 decodificador de TV (el que viene por defecto con el plan de TV).</div>"
 
         wifi_inc_html = ""
-        if mesh_inc == 1:
-            wifi_inc_html = "<div style='margin-top: 6px;'>• Incluye, sin costo adicional, un (1) servicio WiFi 360 Mesh, con un (1) equipo repetidor entregado en calidad de préstamo.</div>"
-        elif mesh_inc >= 2:
-            wifi_inc_html = f"<div style='margin-top: 6px;'>• Incluye, sin costo adicional, dos ({mesh_inc}) servicios WiFi 360 Mesh, con dos ({mesh_inc}) equipos repetidores entregados en calidad de préstamo.</div>"
+        if mesh_gratis == 1:
+            wifi_inc_html = "<div style='margin-top: 6px;'>• Recibirá Un servicio WIFI 360 sin costo que incluye el equipo repetidor en préstamo.</div>"
+        elif mesh_gratis >= 2:
+            wifi_inc_html = "<div style='margin-top: 6px;'>• Recibirá Dos servicios WIFI 360 sin costo que incluyen los equipos repetidores en préstamo.</div>"
 
         bono_meses_val = tarifa_obj.get("meses_bono", 12)
         bono_html = ""
@@ -1028,17 +1072,16 @@ with col_preview:
             <div style="margin-top: 6px;">• Además, por los {tarifa_obj['meses_promo']} primeros meses <b>DEBERÁ PAGAR S/ {tarifa_obj['promo']:.2f} al mes</b> (incluido I.G.V). Luego se le cobrará la tarifa regular. Los servicios adicionales no están incluidos en la promoción.</div>
             """
 
-        cant_mesh_adc = plan_info_actual["cant_mesh"]
         cant_decos_adc = plan_info_actual["cant_decos"]
         tiene_sb = plan_info_actual["tiene_soundbox"]
         tiene_grab = plan_info_actual["tiene_grabacion"]
 
         adicionales_html = ""
-        if cant_mesh_adc > 0 or cant_decos_adc > 0 or tiene_sb or tiene_grab:
+        if mesh_pagados > 0 or cant_decos_adc > 0 or tiene_sb or tiene_grab:
             adicionales_html += "<div style='font-weight: bold; margin-top: 10px; margin-bottom: 4px;'>Además, Ud solicitó los siguientes servicios adicionales:</div>"
-            if cant_mesh_adc > 0:
-                costo_m = cant_mesh_adc * 10.0
-                adicionales_html += f"<div>• Servicio Wifi 360 por S/ {costo_m:.2f} al mes (incluido I.G.V) adicional a su paquete, el cual permite extender la señal del internet, gestionar y monitorear su WIFI. Incluye {cant_mesh_adc} repetidor(es) entregado(s) en calidad de préstamo.</div>"
+            if mesh_pagados > 0:
+                costo_m = mesh_pagados * 10.0
+                adicionales_html += f"<div>• Servicio Wifi 360 por S/ {costo_m:.2f} al mes (incluido I.G.V) adicional a su paquete, el cual permite extender la señal del internet, gestionar y monitorear su WIFI. Incluye {mesh_pagados} repetidor(es) entregado(s) en calidad de préstamo.</div>"
             if tiene_sb:
                 adicionales_html += f"<div>• Decodificador Soundbox por S/ {plan_info_actual['costo_soundbox']:.2f} al mes adicional (incluido I.G.V) a su paquete: Este equipo le permite disfrutar de sonido envolvente en contenidos compatibles con Dolby, gestionar funciones mediante el Asistente de Google por voz y acceder a contenido en resolución 4K, siempre que el dispositivo y el contenido lo permitan.</div>"
             if tiene_tv and cant_decos_adc > 0:
@@ -1059,10 +1102,10 @@ with col_preview:
         if tiene_tv:
             total_decos = decos_inc + cant_decos_adc + (1 if tiene_sb else 0)
             equipos_prestamo_html += f"<div>• {total_decos} Decodificadores que se incluyen en el plan</div>"
-        total_mesh = mesh_inc + cant_mesh_adc
-        if total_mesh > 0:
-            palabra_rep_html = "equipo repetidor" if total_mesh == 1 else "equipos repetidores"
-            equipos_prestamo_html += f"<div>• {total_mesh} {palabra_rep_html} Wifi 360</div>"
+        total_mesh_final = mesh_gratis + mesh_pagados
+        if total_mesh_final > 0:
+            palabra_rep_html = "equipo repetidor" if total_mesh_final == 1 else "equipos repetidores"
+            equipos_prestamo_html += f"<div>• {total_mesh_final} {palabra_rep_html} Wifi 360</div>"
 
         texto_legal_cloud_html = ""
         if lista_cloud:
@@ -1075,7 +1118,6 @@ with col_preview:
             </div>
             """
 
-        # BLOQUE FULL CLARO CONDICIONAL EN HTML
         full_claro_html = ""
         if tiene_net and plan_info_actual["es_full_claro"]:
             fc_op = plan_info_actual["full_claro_opcion"]
@@ -1214,7 +1256,8 @@ with col_preview:
                 {full_claro_html}
 
                 <div class="legal" style="margin-top: 10px;">
-                    Le informo que CLARO, ubicado en Av. Nicolás Arriola N° 480, Santa Catalina, La Victoria, Lima, es el responsable del tratamiento de sus datos, los cuales se registran en el banco de datos de "Clientes" para gestionar la contratación de los servicios solicitados. CLARO podrá compartirlos con proveedores que realizan servicios por encargo, los cuales podrá conocer en la Política de Privacidad publicada en Claro.pe. Los datos brindados son necesarios para atender su solicitud, de lo contrario no podría ser atendida. Podrá ejercer sus derechos de Acceso, Rectificación, Cancelación y Oposición al correo electrónico proteccióndedatos@claro.com.pe.
+                    Le informo que CLARO, ubicado en Av. Nicolás Arriola N° 480, Santa Catalina, La Victoria, Lima, es el responsable del tratamiento "
+                    "de sus datos, los cuales se registran en el banco de datos de "Clientes" para gestionar la contratación de los servicios solicitados. CLARO podrá compartirlos con proveedores que realizan servicios por encargo, los cuales podrá conocer en la Política de Privacidad publicada en Claro.pe. Los datos brindados son necesarios para atender su solicitud, de lo contrario no podría ser atendida. Podrá ejercer sus derechos de Acceso, Rectificación, Cancelación y Oposición al correo electrónico proteccióndedatos@claro.com.pe.
                 </div>
 
                 <div style="margin-top: 12px; font-weight: bold;">
