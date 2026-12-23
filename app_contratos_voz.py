@@ -151,7 +151,7 @@ def dibujar_logo_claro_empresas_pdf():
 CATALOGO_PRECIOS = {
     "1 PLAY": {
         "200": {"reg": 69.0, "promo": 69.0, "bono": "400", "meses_bono": 6, "meses_promo": 0, "cloud_count": 3},
-        "300": {"reg": 79.0, "promo": 79.0, "bono": "600", "meses_bono": 6, "meses_promo": 0, "cloud_count": 5},
+        "300": {"reg": 79.0, "promo": 79.0, "bono": "600", "meses_bono": 6, "meses_promo": 0, "cloud_count": 3},
         "600": {"reg": 89.0, "promo": 69.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 6},
         "850": {"reg": 100.0, "promo": 89.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 7},
         "1000": {"reg": 145.0, "promo": 119.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 7},
@@ -162,7 +162,7 @@ CATALOGO_PRECIOS = {
     },
     "2 PLAY I+T": {
         "200": {"reg": 74.0, "promo": 64.0, "bono": "400", "meses_bono": 6, "meses_promo": 6, "cloud_count": 3},
-        "300": {"reg": 84.0, "promo": 64.0, "bono": "600", "meses_bono": 6, "meses_promo": 6, "cloud_count": 5},
+        "300": {"reg": 84.0, "promo": 64.0, "bono": "600", "meses_bono": 6, "meses_promo": 6, "cloud_count": 3},
         "600": {"reg": 94.0, "promo": 74.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 6},
         "850": {"reg": 105.0, "promo": 105.0, "bono": "1000", "meses_bono": 12, "meses_promo": 0, "cloud_count": 7},
         "1000": {"reg": 150.0, "promo": 150.0, "bono": "1000", "meses_bono": 12, "meses_promo": 0, "cloud_count": 7},
@@ -170,7 +170,7 @@ CATALOGO_PRECIOS = {
     },
     "2 PLAY I+C": {
         "200": {"reg": 150.0, "promo": 89.0, "bono": "400", "meses_bono": 6, "meses_promo": 6, "cloud_count": 3},
-        "300": {"reg": 160.0, "promo": 99.0, "bono": "600", "meses_bono": 6, "meses_promo": 6, "cloud_count": 5},
+        "300": {"reg": 160.0, "promo": 99.0, "bono": "600", "meses_bono": 6, "meses_promo": 6, "cloud_count": 3},
         "600": {"reg": 170.0, "promo": 109.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 6},
         "850": {"reg": 185.0, "promo": 125.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 7},
         "1000": {"reg": 230.0, "promo": 159.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 7},
@@ -178,7 +178,7 @@ CATALOGO_PRECIOS = {
     },
     "3 PLAY": {
         "200": {"reg": 155.0, "promo": 94.0, "bono": "400", "meses_bono": 6, "meses_promo": 6, "cloud_count": 3},
-        "300": {"reg": 165.0, "promo": 104.0, "bono": "600", "meses_bono": 6, "meses_promo": 6, "cloud_count": 5},
+        "300": {"reg": 165.0, "promo": 104.0, "bono": "600", "meses_bono": 6, "meses_promo": 6, "cloud_count": 3},
         "600": {"reg": 175.0, "promo": 114.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 6},
         "850": {"reg": 190.0, "promo": 130.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 7},
         "1000": {"reg": 235.0, "promo": 164.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 7},
@@ -198,6 +198,7 @@ def obtener_servicios_cloud(cantidad, velocidad_mbps="200"):
     licencias_antivirus = "2 Licencias Antivirus" if vel_num >= 850 else "1 Licencia Antivirus"
     licencias_m365 = "2 Licencias Business Basic" if vel_num >= 1000 else "1 Licencia Business Basic"
 
+    # Planes 200 Mbps y 300 Mbps (3 herramientas: Drive + Antivirus + Facturador Claro)
     if cantidad == 3:
         return [
             "1. Claro Drive Negocio: 100 GB",
@@ -721,7 +722,6 @@ with col_form:
             )
             tarifa_obj = dict(tarifa_base)
 
-            # Selector de descuento para 2 PLAY I+T 300 Mbps (S/64 x 6m o S/70 x 12m)
             if fd["servicio_sel"] == "2 PLAY I+T" and fd["internet_val"] == "300":
                 opciones_300_it = [
                     "Descuento x 6 meses (S/ 64.00)",
@@ -744,7 +744,6 @@ with col_form:
                     tarifa_obj["promo"] = 84.0
                     tarifa_obj["meses_promo"] = 0
 
-            # Selector de descuento para 2 PLAY I+C 300 Mbps (S/99 x 6m o S/129 x 12m, Regular S/160)
             if fd["servicio_sel"] == "2 PLAY I+C" and fd["internet_val"] == "300":
                 opciones_300_ic = [
                     "Descuento x 6 meses (S/ 99.00)",
@@ -767,7 +766,6 @@ with col_form:
                     tarifa_obj["promo"] = 160.0
                     tarifa_obj["meses_promo"] = 0
 
-            # Selector de descuento para 3 PLAY 300 Mbps (+S/5 a cada cargo: S/104 x 6m, S/134 x 12m, Regular S/165)
             if fd["servicio_sel"] == "3 PLAY" and fd["internet_val"] == "300":
                 opciones_300_3p = [
                     "Descuento x 6 meses (S/ 104.00)",
