@@ -75,6 +75,10 @@ def consultar_sunat_online(ruc: str):
         pass
     return ""
 
+def es_ruc_persona_natural(ruc: str) -> bool:
+    ruc_limpio = str(ruc or "").strip()
+    return ruc_limpio.startswith(("10", "15"))
+
 if "db_clientes" not in st.session_state:
     st.session_state.db_clientes = cargar_registros()
 
@@ -99,15 +103,18 @@ if "form_data" not in st.session_state:
         "operador": "MOVISTAR",
         "modalidad_porta": "POSTPAGO",
         "campana_sel": "REGULAR",
-        "servicio_sel": "3 PLAY",
+        "servicio_sel": "2 PLAY I+C",
         "tec_elegida": "FTTH",
-        "internet_val": "850",
+        "internet_val": "300",
+        "variante_300_2play_it": "Descuento x 6 meses (S/ 64.00)",
+        "variante_300_2play_ic": "Descuento x 6 meses (S/ 99.00)",
+        "variante_300_3play": "Descuento x 6 meses (S/ 104.00)",
         "variante_1500": "Estándar S/285",
         "tipo_instalacion_pago": "Sin Pago Adelantado (S/0)",
         "monto_inst_total": 0.0,
         "monto_pago_adelantado": 0.0,
         "monto_cuota_inst": 0.0,
-        "total_mesh_solicitados": 1,
+        "total_mesh_solicitados": 0,
         "cant_decos": 0,
         "costo_decos_adc": 0.0,
         "tiene_soundbox": False,
@@ -155,7 +162,7 @@ CATALOGO_PRECIOS = {
     },
     "2 PLAY I+T": {
         "200": {"reg": 74.0, "promo": 64.0, "bono": "400", "meses_bono": 6, "meses_promo": 6, "cloud_count": 3},
-        "300": {"reg": 84.0, "promo": 84.0, "bono": "600", "meses_bono": 6, "meses_promo": 0, "cloud_count": 5},
+        "300": {"reg": 84.0, "promo": 64.0, "bono": "600", "meses_bono": 6, "meses_promo": 6, "cloud_count": 5},
         "600": {"reg": 94.0, "promo": 74.0, "bono": "1000", "meses_bono": 12, "meses_promo": 6, "cloud_count": 6},
         "850": {"reg": 105.0, "promo": 105.0, "bono": "1000", "meses_bono": 12, "meses_promo": 0, "cloud_count": 7},
         "1000": {"reg": 150.0, "promo": 150.0, "bono": "1000", "meses_bono": 12, "meses_promo": 0, "cloud_count": 7},
@@ -282,8 +289,13 @@ def generar_pdf_contratos_completo(datos, plan_info):
     story.append(Paragraph(texto_intro, p_body))
     story.append(Spacer(1, 0.25 * cm))
 
+    if es_ruc_persona_natural(datos["ruc"]):
+        linea_ruc = f"<b>1) Numero de RUC:</b> {datos['ruc'] or ''}"
+    else:
+        linea_ruc = f"<b>1) Numero de RUC:</b> {datos['ruc'] or ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>2) Nombre de Razón Social:</b> {datos['razon_social'] or ''}"
+
     lineas = [
-        f"<b>1) Numero de RUC:</b> {datos['ruc'] or ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>2) Razón Social:</b> {datos['razon_social'] or ''}",
+        linea_ruc,
         f"<b>1) Nombres y apellidos completos:</b> {datos['titular'] or ''}",
         f"<b>2) Tipo y número de documento de identidad:</b> {datos['doc_completo'] or ''}",
         f"<b>3) Lugar y fecha de nacimiento:</b> {datos['lugar_fecha_nac'] or ''}",
@@ -516,7 +528,10 @@ with col_reg3:
             "correo": "", "indicar": "SI ACEPTO", "tipo_solicitud": "Línea Nueva (Alta)",
             "num_portar": "", "operador": "MOVISTAR", "modalidad_porta": "POSTPAGO",
             "campana_sel": "REGULAR",
-            "servicio_sel": "1 PLAY", "tec_elegida": "FTTH", "internet_val": "200",
+            "servicio_sel": "1 PLAY", "tec_elegida": "FTTH", "internet_val": "300",
+            "variante_300_2play_it": "Descuento x 6 meses (S/ 64.00)",
+            "variante_300_2play_ic": "Descuento x 6 meses (S/ 99.00)",
+            "variante_300_3play": "Descuento x 6 meses (S/ 104.00)",
             "variante_1500": "Estándar S/285",
             "tipo_instalacion_pago": "Sin Pago Adelantado (S/0)",
             "monto_inst_total": 0.0,
@@ -603,23 +618,28 @@ with col_form:
     with st.expander("🏢 2. Datos de la Empresa y RUC", expanded=True):
         col_ruc_input, col_ruc_btn = st.columns([2.5, 1.2])
         with col_ruc_input:
-            input_ruc_nuevo = st.text_input("Número de RUC:", value=fd["ruc"], placeholder="Ej. 20601816254", max_chars=11)
+            input_ruc_nuevo = st.text_input("Número de RUC:", value=fd["ruc"], placeholder="Ej. 20601816254 o 10456789012", max_chars=11)
         with col_ruc_btn:
             st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
             buscar_ruc_btn = st.button("🔍 Buscar SUNAT", use_container_width=True)
 
         if buscar_ruc_btn or (len(input_ruc_nuevo.strip()) == 11 and input_ruc_nuevo.strip() != fd["ruc"]):
             fd["ruc"] = input_ruc_nuevo.strip()
-            rz_encontrada = consultar_sunat_online(fd["ruc"])
-            if rz_encontrada:
-                fd["razon_social"] = rz_encontrada
-                st.success(f"Encontrado: {rz_encontrada}")
-                st.rerun()
-            elif buscar_ruc_btn:
-                st.info("No se encontró automáticamente. Puedes escribir la Razón Social abajo.")
+            if not es_ruc_persona_natural(fd["ruc"]):
+                rz_encontrada = consultar_sunat_online(fd["ruc"])
+                if rz_encontrada:
+                    fd["razon_social"] = rz_encontrada
+                    st.success(f"Encontrado: {rz_encontrada}")
+                    st.rerun()
+                elif buscar_ruc_btn:
+                    st.info("No se encontró automáticamente. Puedes escribir la Razón Social abajo.")
 
         fd["ruc"] = input_ruc_nuevo
-        fd["razon_social"] = st.text_input("Razón Social:", value=fd["razon_social"], placeholder="Ej. RINCONCITO PUNTO Y SABOR S.A.C.")
+        if es_ruc_persona_natural(fd["ruc"]):
+            fd["razon_social"] = ""
+            st.caption("ℹ️ **RUC Persona Natural (10/15):** Se omite el campo Razón Social en el contrato.")
+        else:
+            fd["razon_social"] = st.text_input("Nombre de Razón Social:", value=fd["razon_social"], placeholder="Ej. RINCONCITO PUNTO Y SABOR S.A.C.")
 
     with st.expander("👤 3. Datos del Titular y Preguntas de Seguridad", expanded=True):
         fd["titular"] = st.text_input("Nombres y apellidos completos:", value=fd["titular"], placeholder="Ej. WADNER MATEO FLORES CANTARO")
@@ -700,6 +720,75 @@ with col_form:
                 {"reg": 69.0, "promo": 69.0, "bono": "400", "meses_bono": 6, "meses_promo": 0, "cloud_count": 3}
             )
             tarifa_obj = dict(tarifa_base)
+
+            # Selector de descuento para 2 PLAY I+T 300 Mbps (S/64 x 6m o S/70 x 12m)
+            if fd["servicio_sel"] == "2 PLAY I+T" and fd["internet_val"] == "300":
+                opciones_300_it = [
+                    "Descuento x 6 meses (S/ 64.00)",
+                    "Descuento x 12 meses (S/ 70.00)",
+                    "Sin descuento (Regular S/ 84.00)"
+                ]
+                var_300_act = fd.get("variante_300_2play_it", opciones_300_it[0])
+                idx_300 = opciones_300_it.index(var_300_act) if var_300_act in opciones_300_it else 0
+                fd["variante_300_2play_it"] = st.selectbox("Promoción 2 PLAY I+T 300 Mbps:", opciones_300_it, index=idx_300)
+                if "64.00" in fd["variante_300_2play_it"]:
+                    tarifa_obj["reg"] = 84.0
+                    tarifa_obj["promo"] = 64.0
+                    tarifa_obj["meses_promo"] = 6
+                elif "70.00" in fd["variante_300_2play_it"]:
+                    tarifa_obj["reg"] = 84.0
+                    tarifa_obj["promo"] = 70.0
+                    tarifa_obj["meses_promo"] = 12
+                else:
+                    tarifa_obj["reg"] = 84.0
+                    tarifa_obj["promo"] = 84.0
+                    tarifa_obj["meses_promo"] = 0
+
+            # Selector de descuento para 2 PLAY I+C 300 Mbps (S/99 x 6m o S/129 x 12m, Regular S/160)
+            if fd["servicio_sel"] == "2 PLAY I+C" and fd["internet_val"] == "300":
+                opciones_300_ic = [
+                    "Descuento x 6 meses (S/ 99.00)",
+                    "Descuento x 12 meses (S/ 129.00)",
+                    "Sin descuento (Regular S/ 160.00)"
+                ]
+                var_300_ic_act = fd.get("variante_300_2play_ic", opciones_300_ic[0])
+                idx_300_ic = opciones_300_ic.index(var_300_ic_act) if var_300_ic_act in opciones_300_ic else 0
+                fd["variante_300_2play_ic"] = st.selectbox("Promoción 2 PLAY I+C 300 Mbps:", opciones_300_ic, index=idx_300_ic)
+                if "99.00" in fd["variante_300_2play_ic"]:
+                    tarifa_obj["reg"] = 160.0
+                    tarifa_obj["promo"] = 99.0
+                    tarifa_obj["meses_promo"] = 6
+                elif "129.00" in fd["variante_300_2play_ic"]:
+                    tarifa_obj["reg"] = 160.0
+                    tarifa_obj["promo"] = 129.0
+                    tarifa_obj["meses_promo"] = 12
+                else:
+                    tarifa_obj["reg"] = 160.0
+                    tarifa_obj["promo"] = 160.0
+                    tarifa_obj["meses_promo"] = 0
+
+            # Selector de descuento para 3 PLAY 300 Mbps (+S/5 a cada cargo: S/104 x 6m, S/134 x 12m, Regular S/165)
+            if fd["servicio_sel"] == "3 PLAY" and fd["internet_val"] == "300":
+                opciones_300_3p = [
+                    "Descuento x 6 meses (S/ 104.00)",
+                    "Descuento x 12 meses (S/ 134.00)",
+                    "Sin descuento (Regular S/ 165.00)"
+                ]
+                var_300_3p_act = fd.get("variante_300_3play", opciones_300_3p[0])
+                idx_300_3p = opciones_300_3p.index(var_300_3p_act) if var_300_3p_act in opciones_300_3p else 0
+                fd["variante_300_3play"] = st.selectbox("Promoción 3 PLAY 300 Mbps:", opciones_300_3p, index=idx_300_3p)
+                if "104.00" in fd["variante_300_3play"]:
+                    tarifa_obj["reg"] = 165.0
+                    tarifa_obj["promo"] = 104.0
+                    tarifa_obj["meses_promo"] = 6
+                elif "134.00" in fd["variante_300_3play"]:
+                    tarifa_obj["reg"] = 165.0
+                    tarifa_obj["promo"] = 134.0
+                    tarifa_obj["meses_promo"] = 12
+                else:
+                    tarifa_obj["reg"] = 165.0
+                    tarifa_obj["promo"] = 165.0
+                    tarifa_obj["meses_promo"] = 0
 
             if fd["internet_val"] == "1500":
                 if fd["servicio_sel"] == "2 PLAY I+C":
@@ -845,7 +934,7 @@ with col_form:
         else:
             st.session_state.db_clientes[fd["ruc"].strip()] = dict(fd)
             guardar_registros(st.session_state.db_clientes)
-            st.success(f"¡Registro guardado exitosamente para {fd['ruc']} - {fd['razon_social']}!")
+            st.success(f"¡Registro guardado exitosamente para {fd['ruc']} - {fd['razon_social'] or fd['titular']}!")
             st.rerun()
 
 tiene_telf = fd["servicio_sel"] in ["1 PLAY TELF", "2 PLAY I+T", "3 PLAY"]
@@ -905,6 +994,11 @@ plan_info_actual = {
     "operador": fd["operador"],
     "modalidad_porta": fd["modalidad_porta"]
 }
+
+if es_ruc_persona_natural(fd["ruc"]):
+    linea_ruc_html = f"<b>1) Numero de RUC:</b> {fd['ruc'] or ''}"
+else:
+    linea_ruc_html = f"<b>1) Numero de RUC:</b> {fd['ruc'] or ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>2) Nombre de Razón Social:</b> {fd['razon_social'] or ''}"
 
 # --- COLUMNA 2: SELECTOR DE VISTA Y VISUALIZACIÓN ---
 with col_preview:
@@ -967,7 +1061,7 @@ with col_preview:
         <body>
             <div class="caja-validacion">
                 <div class="linea-val">
-                    <b>1) Numero de RUC:</b> {fd['ruc'] or ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>2) Razón Social:</b> {fd['razon_social'] or ''}
+                    {linea_ruc_html}
                 </div>
                 <div class="linea-val">
                     <b>1) Nombres y apellidos completos:</b> {fd['titular'] or ''}
@@ -1208,7 +1302,7 @@ with col_preview:
                     Yo <b>{fd['asesor'] or '________________'}</b> Asesor (a) de Claro, voy a grabar su solicitud, hoy {fd['fecha']} a las {fd['hora']}. Por favor indique lo siguiente:
                 </p>
 
-                <div class="renglon"><b>1) Numero de RUC:</b> {fd['ruc']}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>2) Razón Social:</b> {fd['razon_social']}</div>
+                <div class="renglon">{linea_ruc_html}</div>
                 <div class="renglon"><b>1) Nombres y apellidos completos:</b> {fd['titular']}</div>
                 <div class="renglon"><b>2) Tipo y número de documento de identidad:</b> {doc_completo_texto}</div>
                 <div class="renglon"><b>3) Lugar y fecha de nacimiento:</b> {fd['lugar_fecha_nac']}</div>
@@ -1256,8 +1350,7 @@ with col_preview:
                 {full_claro_html}
 
                 <div class="legal" style="margin-top: 10px;">
-                    Le informo que CLARO, ubicado en Av. Nicolás Arriola N° 480, Santa Catalina, La Victoria, Lima, es el responsable del tratamiento "
-                    "de sus datos, los cuales se registran en el banco de datos de "Clientes" para gestionar la contratación de los servicios solicitados. CLARO podrá compartirlos con proveedores que realizan servicios por encargo, los cuales podrá conocer en la Política de Privacidad publicada en Claro.pe. Los datos brindados son necesarios para atender su solicitud, de lo contrario no podría ser atendida. Podrá ejercer sus derechos de Acceso, Rectificación, Cancelación y Oposición al correo electrónico proteccióndedatos@claro.com.pe.
+                    Le informo que CLARO, ubicado en Av. Nicolás Arriola N° 480, Santa Catalina, La Victoria, Lima, es el responsable del tratamiento de sus datos, los cuales se registran en el banco de datos de "Clientes" para gestionar la contratación de los servicios solicitados. CLARO podrá compartirlos con proveedores que realizan servicios por encargo, los cuales podrá conocer en la Política de Privacidad publicada en Claro.pe. Los datos brindados son necesarios para atender su solicitud, de lo contrario no podría ser atendida. Podrá ejercer sus derechos de Acceso, Rectificación, Cancelación y Oposición al correo electrónico proteccióndedatos@claro.com.pe.
                 </div>
 
                 <div style="margin-top: 12px; font-weight: bold;">
