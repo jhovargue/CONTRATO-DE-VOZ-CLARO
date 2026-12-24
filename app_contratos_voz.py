@@ -202,7 +202,6 @@ def obtener_servicios_cloud(cantidad, velocidad_mbps="200"):
     licencias_antivirus = "2 Licencias Antivirus" if vel_num >= 850 else "1 Licencia Antivirus"
     licencias_m365 = "2 Licencias Business Basic" if vel_num >= 1000 else "1 Licencia Business Basic"
 
-    # Planes 200 Mbps y 300 Mbps (3 herramientas: Drive + Antivirus + Facturador Claro)
     if cantidad == 3:
         return [
             "1. Claro Drive Negocio: 100 GB",
@@ -732,7 +731,6 @@ with col_form:
             )
             tarifa_obj = dict(tarifa_base)
 
-            # Selectores de descuento para 300 Mbps
             if fd["servicio_sel"] == "2 PLAY I+T" and fd["internet_val"] == "300":
                 opciones_300_it = [
                     "Descuento x 6 meses (S/ 64.00)",
@@ -799,7 +797,6 @@ with col_form:
                     tarifa_obj["promo"] = 165.0
                     tarifa_obj["meses_promo"] = 0
 
-            # Selectores de descuento para 700 Mbps
             if fd["servicio_sel"] == "1 PLAY" and fd["internet_val"] == "700":
                 opciones_700_1p = [
                     "Descuento x 6 meses (S/ 69.00)",
@@ -1321,4 +1318,158 @@ with col_preview:
                 fc_resp = "No hay problema, si desea saber más de Full Claro ingrese nuestra página web: claro.com.pe"
 
             full_claro_html = f"""
-            <div style="margin-top: 12px; padding: 10px 12px; background-color: #f9f9f9; border-left: 3px solid
+            <div style="margin-top: 12px; padding: 10px 12px; background-color: #f9f9f9; border-left: 3px solid #DA291C;">
+                <div style="font-weight: bold;">Full Claro:</div>
+                <div>Una vez se active su servicio fijo y cuente con un plan móvil Postpago Max desde S/. 29.90 al mes, será Full Claro. Podrá acceder a más velocidad en su negocio y en su móvil postpago ¿Le gustaría saber más?</div>
+                <div style="font-weight: bold; margin: 4px 0;">POR FAVOR RESPONDA: SI O NO</div>
+                <div>{fc_resp}</div>
+            </div>
+            """
+
+        html_contrato_exacto = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+        <meta charset="utf-8">
+        <style>
+            body {{
+                margin: 0;
+                padding: 12px;
+                background-color: transparent;
+                font-family: 'Segoe UI', Arial, sans-serif;
+                color: #111111;
+            }}
+            .hoja {{
+                background: #ffffff;
+                border: 2px solid #0056b3;
+                border-radius: 6px;
+                padding: 30px 34px;
+                line-height: 1.55;
+                font-size: 13.5px;
+                box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+            }}
+            .header {{
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 2px solid #eaeaea;
+                padding-bottom: 12px;
+                margin-bottom: 16px;
+            }}
+            .titulo-centro {{
+                text-align: right;
+            }}
+            .titulo-centro .t1 {{
+                font-weight: 800;
+                font-size: 14px;
+                letter-spacing: 0.5px;
+                color: #000;
+            }}
+            .titulo-centro .t2 {{
+                font-weight: bold;
+                font-size: 11.5px;
+                color: #333;
+                margin-top: 2px;
+            }}
+            .renglon {{
+                margin-bottom: 8px;
+            }}
+            .legal {{
+                font-size: 11px;
+                color: #444;
+                line-height: 1.4;
+                text-align: justify;
+                margin-top: 10px;
+            }}
+        </style>
+        </head>
+        <body>
+            <div class="hoja">
+                <div class="header">
+                    <div>{SVG_CLARO_EMPRESAS}</div>
+                    <div class="titulo-centro">
+                        <div class="t1">SPEECH LEGAL (CONTRATO DE VOZ)</div>
+                        <div class="t2">PLANES FIJOS CLARO EMPRESAS</div>
+                    </div>
+                </div>
+
+                <p style="margin: 0 0 14px 0; text-align: justify;">
+                    Yo <b>{fd['asesor'] or '________________'}</b> Asesor (a) de Claro, voy a grabar su solicitud, hoy {fd['fecha']} a las {fd['hora']}. Por favor indique lo siguiente:
+                </p>
+
+                <div class="renglon">{linea_ruc_html}</div>
+                <div class="renglon"><b>1) Nombres y apellidos completos:</b> {fd['titular']}</div>
+                <div class="renglon"><b>2) Tipo y número de documento de identidad:</b> {doc_completo_texto}</div>
+                <div class="renglon"><b>3) Lugar y fecha de nacimiento:</b> {fd['lugar_fecha_nac']}</div>
+                <div class="renglon"><b>4) Nombre de sus padres:</b> {fd['padres']}</div>
+                <div class="renglon"><b>5) Numero de contacto:</b> {fd['contacto']}</div>
+                <div class="renglon"><b>6) Dirección de instalación y facturación:</b> {fd['direccion']}</div>
+                <div class="renglon">
+                    <b>7) Correo electrónico, ya que por ese medio se enviarán las condiciones de su plan y recibo del servicio:</b><br>
+                    <span style="color: #0044cc; text-decoration: underline;">{fd['correo']}</span>
+                </div>
+
+                {portabilidad_html}
+
+                <hr style="border: 0; border-top: 1px solid #ddd; margin: 16px 0;">
+
+                <p style="margin: 0 0 10px 0; text-align: justify;">
+                    Ud, solicitó el paquete <b>{nombre_plan_mostrar_html} {nom_tec_html}</b> con costo mensual de <b>S/{tarifa_obj['reg']:.2f}</b> (incluido I.G.V). La contratación y activación del paquete está sujeta a la verificación de facilidades técnicas en el domicilio indicado. Para lo cual, CLARO se contactará con Ud. al número brindado para coordinar la fecha de la visita de instalación.
+                </p>
+
+                {inst_html}
+
+                <div style="font-weight: bold; margin-bottom: 4px;">El paquete incluye:</div>
+                {'<div>• Internet fijo con velocidad de <b>' + str(fd['internet_val']) + ' Mbps</b>. CLARO garantiza el 70% de la velocidad contratada.</div>' if tiene_net else ''}
+                {('<div style="margin-top: 4px;">• Servicios Cloud: Recibirá ' + str(len(lista_cloud)) + ' herramientas digitales (servicios cloud), las cuales son:</div>' + cloud_items_html + '<div style="font-size: 12px; color: #555; margin-top: 2px;">Se comunicaran con usted para efectuar la activación del beneficio si lo requiere.</div>') if lista_cloud else ''}
+                
+                {telf_html}
+                {tv_canales_html}
+                {wifi_inc_html}
+                {bono_html}
+                {promo_html}
+                <div style="margin-top: 6px; font-size: 12px; color: #555;">Perderá la promoción si solicita la baja de uno o más de los servicios contratados, realice un cambio a un plan inferior, cambio de titularidad o cambio de número.</div>
+
+                {adicionales_html}
+
+                <div style="font-weight: bold; margin-top: 12px; margin-bottom: 4px;">Ud. obtendrá equipos que serán entregados en préstamo y que deberá devolver en su totalidad al término de su contrato:</div>
+                {equipos_prestamo_html}
+                <div style="font-size: 12px; color: #555;">De no devolverlos, deberá pagar una penalidad.</div>
+
+                {texto_legal_cloud_html}
+
+                <div style="margin-top: 14px; background-color: #ffff00; padding: 6px 10px; display: inline-block; font-weight: bold; color: red;">
+                    "PARA COMPLETAR EL REGISTRO DE SU SOLICITUD, POR FAVOR, DIGA: "{fd['indicar']}".
+                </div>
+
+                {full_claro_html}
+
+                <div class="legal" style="margin-top: 10px;">
+                    Le informo que CLARO, ubicado en Av. Nicolás Arriola N° 480, Santa Catalina, La Victoria, Lima, es el responsable del tratamiento de sus datos, los cuales se registran en el banco de datos de "Clientes" para gestionar la contratación de los servicios solicitados. CLARO podrá compartirlos con proveedores que realizan servicios por encargo, los cuales podrá conocer en la Política de Privacidad publicada en Claro.pe. Los datos brindados son necesarios para atender su solicitud, de lo contrario no podría ser atendida. Podrá ejercer sus derechos de Acceso, Rectificación, Cancelación y Oposición al correo electrónico proteccióndedatos@claro.com.pe.
+                </div>
+
+                <div style="margin-top: 12px; font-weight: bold;">
+                    Su código de solicitud es su número de documento de identidad
+                </div>
+                <div style="margin-top: 4px; font-weight: bold; color: #DA291C; font-size: 14px;">
+                    ¡Te damos la bienvenida A LA FAMILIA CLARO!
+                </div>
+            </div>
+        </body>
+        </html>
+        """
+        components.html(html_contrato_exacto, height=750, scrolling=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    pdf_bytes = generar_pdf_contratos_completo(datos_actuales, plan_info_actual)
+    nombre_archivo = f"Contrato_Voz_{fd['ruc'] if fd['ruc'].strip() else 'Borrador'}.pdf"
+
+    st.download_button(
+        label="📥 Descargar Contrato de Voz en PDF (Formato Oficial Completo)",
+        data=pdf_bytes,
+        file_name=nombre_archivo,
+        mime="application/pdf",
+        type="primary",
+        use_container_width=True
+    )
